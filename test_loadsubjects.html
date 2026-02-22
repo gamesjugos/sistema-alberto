@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de loadSubjects</title>
+    <script>
+        // Bypass de login para pruebas
+        localStorage.setItem('currentUser', JSON.stringify({
+            id: 1,
+            username: 'admin',
+            email: 'admin@example.com',
+            role: 'admin',
+            first_name: 'Administrador',
+            last_name: 'Principal'
+        }));
+        
+        console.log('Bypass de login activado');
+    </script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            padding: 8px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .results {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background-color: #f9f9f9;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test de loadSubjects()</h1>
+    
+    <div class="test-section">
+        <h2>Prueba directa de la función</h2>
+        <button id="runTestBtn">Ejecutar loadSubjects()</button>
+        
+        <div class="results" id="resultsDiv">
+            <p>Resultado de la prueba aparecerá aquí...</p>
+        </div>
+    </div>
+
+    <script>
+        // Función para actualizar el resultado
+        function updateResult(html) {
+            const resultsDiv = document.getElementById('resultsDiv');
+            resultsDiv.innerHTML += html;
+            resultsDiv.scrollTop = resultsDiv.scrollHeight;
+        }
+
+        // Función para limpiar el resultado
+        function clearResult() {
+            const resultsDiv = document.getElementById('resultsDiv');
+            resultsDiv.innerHTML = '<p>Resultado de la prueba aparecerá aquí...</p>';
+        }
+
+        // Función para ejecutar loadSubjects()
+        async function runLoadSubjects() {
+            clearResult();
+            const button = document.getElementById('runTestBtn');
+            button.disabled = true;
+            button.textContent = 'Ejecutando...';
+            
+            try {
+                // Verificar si existe el objeto adminPanel
+                if (!window.adminPanel) {
+                    updateResult('<p style="color: red;">El objeto adminPanel no existe</p>');
+                    button.disabled = false;
+                    button.textContent = 'Ejecutar loadSubjects()';
+                    return;
+                }
+                
+                updateResult(`<p><strong>Objeto adminPanel encontrado:</strong><br>${JSON.stringify(window.adminPanel, null, 2)}</p>`);
+                
+                // Ejecutar loadSubjects()
+                const startTime = Date.now();
+                updateResult(`<p><strong>Iniciando loadSubjects()...</strong> [${new Date().toLocaleTimeString()}]</p>`);
+                
+                await window.adminPanel.loadSubjects();
+                
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+                updateResult(`<p><strong>loadSubjects() completado en ${duration}ms</strong></p>`);
+                
+                // Obtener datos del cache
+                const cachedSubjects = window.adminPanel.cache.get('subjects');
+                updateResult(`<p><strong>Datos en cache:</strong><br>${JSON.stringify(cachedSubjects, null, 2)}</p>`);
+                
+                // Verificar la tabla
+                const tableBody = document.getElementById('subjectsTableBody');
+                if (tableBody) {
+                    const rows = tableBody.querySelectorAll('tr');
+                    updateResult(`<p><strong>Filas en la tabla:</strong> ${rows.length}</p>`);
+                    if (rows.length > 0) {
+                        updateResult(`<p><strong>Contenido de la tabla:</strong></p>`);
+                        rows.forEach((row, index) => {
+                            const cells = row.querySelectorAll('td');
+                            const rowData = Array.from(cells).map(cell => cell.textContent.trim());
+                            updateResult(`<p>Filas ${index + 1}: ${JSON.stringify(rowData)}</p>`);
+                        });
+                    }
+                } else {
+                    updateResult(`<p style="color: red;">El elemento subjectsTableBody no existe</p>`);
+                }
+                
+            } catch (error) {
+                console.error(error);
+                updateResult(`<p style="color: red;"><strong>Error:</strong> ${error.message}<br>${error.stack}</p>`);
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Ejecutar loadSubjects()';
+            }
+        }
+        
+        // Event listener
+        document.getElementById('runTestBtn').addEventListener('click', runLoadSubjects);
+        
+        // Inicializar el panel de administración al cargar la página
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                updateResult(`<p><strong>Página cargada</strong> [${new Date().toLocaleTimeString()}]</p>`);
+                
+                // Crear el panel de administración si no existe
+                if (!window.adminPanel) {
+                    updateResult(`<p><strong>Creando objeto adminPanel...</strong></p>`);
+                    window.adminPanel = new AdminPanel();
+                    updateResult(`<p><strong>Objeto adminPanel creado:</strong><br>${JSON.stringify(window.adminPanel, null, 2)}</p>`);
+                }
+                
+                // Inicializar el panel
+                updateResult(`<p><strong>Inicializando el panel...</strong></p>`);
+                await window.adminPanel.initialize();
+                updateResult(`<p><strong>Panel inicializado</strong></p>`);
+                
+                // Crear una tabla temporaria para probar displaySubjects()
+                updateResult(`<p><strong>Creando tabla temporaria...</strong></p>`);
+                const table = document.createElement('table');
+                const thead = document.createElement('thead');
+                const tbody = document.createElement('tbody');
+                tbody.id = 'subjectsTableBody';
+                
+                // Encabezado de la tabla
+                const headerRow = document.createElement('tr');
+                headerRow.innerHTML = `
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Grado</th>
+                    <th>Docente</th>
+                    <th>Horas Semanales</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                `;
+                thead.appendChild(headerRow);
+                
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                table.className = 'data-table';
+                
+                // Agregar la tabla al documento
+                const tableContainer = document.createElement('div');
+                tableContainer.className = 'table-container';
+                tableContainer.style.marginTop = '20px';
+                tableContainer.appendChild(table);
+                document.body.appendChild(tableContainer);
+                
+                updateResult(`<p><strong>Tabla temporaria creada</strong></p>`);
+                
+            } catch (error) {
+                console.error(error);
+                updateResult(`<p style="color: red;"><strong>Error durante la inicialización:</strong> ${error.message}<br>${error.stack}</p>`);
+            }
+        });
+    </script>
+    
+    <!-- Cargar el archivo admin.js -->
+    <script src="admin.js"></script>
+</body>
+</html>

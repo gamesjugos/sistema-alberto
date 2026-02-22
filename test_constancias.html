@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Prueba Constancias</title>
+</head>
+<body>
+    <h1>Prueba de Constancias</h1>
+    <p>Bypassing login and opening constancias section...</p>
+
+    <script>
+        // Simular login
+        localStorage.setItem('currentUser', JSON.stringify({
+            "name": "Administrador",
+            "user_type": "admin"
+        }));
+        
+        // Redirigir al panel de administración
+        window.location.href = 'http://localhost:5000/admin.html#constancias';
+        
+        // Función para activar constancias section
+        function activateConstancias() {
+            const constanciasLink = document.querySelector('.nav-link[href="#constancias"]');
+            const constanciasSection = document.getElementById('constancias');
+            
+            if (constanciasLink && constanciasSection) {
+                // Remover active from all links and sections
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Add active class
+                constanciasLink.classList.add('active');
+                constanciasSection.classList.add('active');
+                
+                console.log('Constancias section activated');
+            } else {
+                console.error('Constancias section not found');
+                // Reintentar después de un delay
+                setTimeout(activateConstancias, 500);
+            }
+        }
+        
+        // Esperar a que se cargue la página y activar constancias
+        window.addEventListener('load', function() {
+            setTimeout(activateConstancias, 1000);
+        });
+    </script>
+</body>
+</html>

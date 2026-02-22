@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Navigation</title>
+</head>
+<body>
+    <h1>Prueba de Navegación al Módulo de Materias</h1>
+    <p>Haz clic en el botón para abrir la página de administración y navegar al módulo de materias:</p>
+    <button onclick="openAdminPage()">Abrir Panel de Administración</button>
+    
+    <script>
+        function openAdminPage() {
+            // Abrir la página de administración en una nueva ventana
+            const adminWindow = window.open('http://localhost:5000/admin', '_blank');
+            
+            // Esperar a que la página cargue y navegar al módulo de materias
+            setTimeout(() => {
+                adminWindow.postMessage({action: 'navigateToSubjects'}, 'http://localhost:5000');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

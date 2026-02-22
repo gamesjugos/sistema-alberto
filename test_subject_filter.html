@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Filtrado de Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #555;
+        }
+        select, button {
+            padding: 8px 12px;
+            margin-right: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+        .info {
+            color: blue;
+            font-weight: bold;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Prueba de Filtrado de Materias</h1>
+        
+        <div class="test-section">
+            <h2>1. Prueba del API</h2>
+            <p>Prueba que el API responda correctamente a las solicitudes de filtro por grado.</p>
+            
+            <div>
+                <label for="gradeSelect">Seleccionar Grado:</label>
+                <select id="gradeSelect">
+                    <option value="">Todos los grados</option>
+                    <option value="1er-año">1er Año</option>
+                    <option value="2do-año">2do Año</option>
+                    <option value="3er-año">3er Año</option>
+                    <option value="4to-año">4to Año</option>
+                    <option value="5to-año">5to Año</option>
+                </select>
+                
+                <button id="testApiBtn">Probar API</button>
+            </div>
+            
+            <div id="apiResults" class="results"></div>
+        </div>
+        
+        <div class="test-section">
+            <h2>2. Prueba del Filtrado Frontend</h2>
+            <p>Prueba que el frontend muestre correctamente las materias filtradas.</p>
+            
+            <div>
+                <label for="frontendGradeSelect">Seleccionar Grado:</label>
+                <select id="frontendGradeSelect">
+                    <option value="">Todos los grados</option>
+                    <option value="1er-año">1er Año</option>
+                    <option value="2do-año">2do Año</option>
+                    <option value="3er-año">3er Año</option>
+                    <option value="4to-año">4to Año</option>
+                    <option value="5to-año">5to Año</option>
+                </select>
+                
+                <button id="testFrontendBtn">Filtrar Materias</button>
+            </div>
+            
+            <div id="frontendResults" class="results"></div>
+            
+            <table id="subjectsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Grado</th>
+                        <th>Docente</th>
+                        <th>Horas Semanales</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectsTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="test-section">
+            <h2>3. Verificación de Datos</h2>
+            <p>Verifica que las materias existan en la base de datos.</p>
+            
+            <button id="checkDatabaseBtn">Verificar Base de Datos</button>
+            
+            <div id="databaseResults" class="results"></div>
+        </div>
+    </div>
+    
+    <div id="loading" class="loading">
+        <p><i class="fas fa-spinner fa-spin"></i> Cargando...</p>
+    </div>
+
+    <script>
+        // Función para mostrar loading
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        // Prueba de API
+        document.getElementById('testApiBtn').addEventListener('click', async function() {
+            const grade = document.getElementById('gradeSelect').value;
+            const resultsDiv = document.getElementById('apiResults');
+            
+            try {
+                showLoading();
+                resultsDiv.innerHTML = '';
+                
+                let url = '/api/admin/subjects';
+                if (grade) {
+                    const normalizedGrade = grade.replace('-año', '');
+                    url = `/api/admin/subjects?grade=${normalizedGrade}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                resultsDiv.innerHTML = `
+                    <div class="success">
+                        <h3>API Respondió Correctamente</h3>
+                        <p>URL solicitada: ${url}</p>
+                        <p>Status: ${response.status} - ${response.statusText}</p>
+                        <p>Cantidad de materias: ${data.length}</p>
+                        <h4>Datos recibidos:</h4>
+                        <pre style="background-color: #f0f0f0; padding: 10px; border-radius: 4px; max-height: 300px; overflow-y: auto;">
+${JSON.stringify(data, null, 2)}
+                        </pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>Error en la solicitud</h3>
+                        <p>Error: ${error.message}</p>
+                        <p>URL: ${url}</p>
+                    </div>
+                `;
+            } finally {
+                hideLoading();
+            }
+        });
+        
+        // Prueba de filtro frontend
+        document.getElementById('testFrontendBtn').addEventListener('click', async function() {
+            const grade = document.getElementById('frontendGradeSelect').value;
+            const resultsDiv = document.getElementById('frontendResults');
+            const table = document.getElementById('subjectsTable');
+            const tableBody = document.getElementById('subjectsTableBody');
+            
+            try {
+                showLoading();
+                resultsDiv.innerHTML = '';
+                tableBody.innerHTML = '';
+                table.style.display = 'none';
+                
+                let url = '/api/admin/subjects';
+                if (grade) {
+                    const normalizedGrade = grade.replace('-año', '');
+                    url = `/api/admin/subjects?grade=${normalizedGrade}`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.length === 0) {
+                    resultsDiv.innerHTML = `
+                        <div class="info">
+                            <h3>No hay materias</h3>
+                            <p>No se encontraron materias para el grado seleccionado.</p>
+                        </div>
+                    `;
+                } else {
+                    // Mostrar resultados en la tabla
+                    data.forEach(subject => {
+                        const row = tableBody.insertRow();
+                        row.innerHTML = `
+                            <td>${subject.code}</td>
+                            <td>${subject.name}</td>
+                            <td>${subject.grade}</td>
+                            <td>${subject.docente_nombre || 'Sin asignar'}</td>
+                            <td>${subject.weekly_hours}</td>
+                            <td>${subject.is_active ? 'Activa' : 'Inactiva'}</td>
+                        `;
+                    });
+                    
+                    table.style.display = 'table';
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="success">
+                            <h3>Filtrado Exitoso</h3>
+                            <p>Se encontraron ${data.length} materias para el grado ${grade || 'todos'}.</p>
+                        </div>
+                    `;
+                }
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>Error en la solicitud</h3>
+                        <p>Error: ${error.message}</p>
+                        <p>URL: ${url}</p>
+                    </div>
+                `;
+            } finally {
+                hideLoading();
+            }
+        });
+        
+        // Verificación de base de datos
+        document.getElementById('checkDatabaseBtn').addEventListener('click', async function() {
+            const resultsDiv = document.getElementById('databaseResults');
+            
+            try {
+                showLoading();
+                resultsDiv.innerHTML = '';
+                
+                const response = await fetch('/api/admin/subjects');
+                const data = await response.json();
+                
+                // Contar materias por grado
+                const gradeCount = {};
+                data.forEach(subject => {
+                    const grade = subject.grade;
+                    gradeCount[grade] = (gradeCount[grade] || 0) + 1;
+                });
+                
+                resultsDiv.innerHTML = `
+                    <div class="success">
+                        <h3>Datos en la Base de Datos</h3>
+                        <p>Total de materias: ${data.length}</p>
+                        <h4>Materias por grado:</h4>
+                        <ul>
+${Object.entries(gradeCount)
+    .map(([grade, count]) => `                            <li><strong>${grade}:</strong> ${count} materia(s)</li>`)
+    .join('')}
+                        </ul>
+                        <h4>Materias:</h4>
+                        <pre style="background-color: #f0f0f0; padding: 10px; border-radius: 4px; max-height: 300px; overflow-y: auto;">
+${JSON.stringify(data, null, 2)}
+                        </pre>
+                    </div>
+                `;
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>Error al conectar con la base de datos</h3>
+                        <p>Error: ${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                hideLoading();
+            }
+        });
+    </script>
+</body>
+</html>

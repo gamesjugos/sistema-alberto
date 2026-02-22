@@ -1,0 +1,186 @@
+﻿
+  admin.js:1771:            // Determinar texto para grado/sección
+  admin.js:1772:            let gradoSeccionText = '';
+  admin.js:1773:            if (student.nivel === 'primaria') {
+  admin.js:1774:                gradoSeccionText = student.grado ? student.grado.replace('-', ' ') : '';
+  admin.js:1775:            } else {
+  admin.js:1776:                gradoSeccionText = `${student.grado ? student.grado.replace('-', ' ') : ''} 
+${student.seccion ? 'Sec. ' + student.seccion : ''}`;
+  admin.js:1777:            }
+  admin.js:1778:            
+  admin.js:1779:            // Determinar qué mostrar en la columna de cédula/código
+  admin.js:1780:            const cedulaDisplay = student.tiene_cedula === false || (!student.cedula && 
+student.codigo_estudiante)
+> admin.js:1781:                ? `<span title="Código de estudiante">${this.escapeHtml(student.codigo_estudiante || 
+'Sin código')}</span>`
+> admin.js:1782:                : this.escapeHtml(student.cedula || '');
+  admin.js:1783:
+  admin.js:1784:            return `
+  admin.js:1785:                <tr data-id="${student.id}">
+  admin.js:1786:                    <td>${cedulaDisplay}</td>
+> admin.js:1787:                    <td>${this.escapeHtml(student.nombre_completo)}</td>
+  admin.js:1788:                    <td>${student.edad}</td>
+> admin.js:1789:                    <td>${this.escapeHtml(student.fecha_nacimiento || '')}</td>
+  admin.js:1790:                    <td>${student.sexo}</td>
+  admin.js:1791:                    <td>${student.nivel === 'preescolar' ? 'Preescolar' : student.nivel === 'primaria' 
+? 'Primaria' : 'Secundaria'}</td>
+  admin.js:1792:                    <td>${gradoSeccionText}</td>
+> admin.js:1793:                    <td>${this.escapeHtml(student.representante)}</td>
+> admin.js:1794:                    <td>${this.escapeHtml(student.telefono_representante)}</td>
+  admin.js:1795:                    <td>
+  admin.js:1796:                        <span class="status" style="
+  admin.js:1797:                            display: inline-block;
+  admin.js:1798:                            padding: 4px 12px;
+  admin.js:1799:                            border-radius: 20px;
+  admin.js:1800:                            font-size: 12px;
+  admin.js:1801:                            font-weight: 500;
+  admin.js:1802:                            background-color: ${student.status === 'active' ? '#4CAF50' : '#f44336'};
+  admin.js:1803:                            color: white;
+  admin.js:1804:                        ">
+  admin.js:1909:        // Mapear cargos a texto legible
+  admin.js:1910:        const cargoText = {
+  admin.js:1911:            'docente': 'Docente',
+  admin.js:1912:            'especialista': 'Especialista',
+  admin.js:1913:            'coordinador': 'Coordinador',
+  admin.js:1914:            'directivo': 'Directivo'
+  admin.js:1915:        };
+  admin.js:1916:        
+  admin.js:1917:        tableBody.innerHTML = teachers.map(teacher => `
+  admin.js:1918:            <tr data-id="${teacher.id}">
+> admin.js:1919:                <td>${this.escapeHtml(teacher.cedula)}</td>
+> admin.js:1920:                <td>${this.escapeHtml(teacher.nombre_completo)}</td>
+> admin.js:1921:                <td>${this.escapeHtml(teacher.especialidad)}</td>
+  admin.js:1922:                <td>
+  admin.js:1923:                    <span class="area-badge ${teacher.area_trabajo || 'primaria'}" style="
+  admin.js:1924:                        padding: 4px 10px;
+  admin.js:1925:                        border-radius: 15px;
+  admin.js:1926:                        font-size: 0.8rem;
+  admin.js:1927:                        font-weight: 500;
+  admin.js:1928:                        display: inline-block;
+  admin.js:1929:                        background-color: ${teacher.area_trabajo === 'preescolar' ? '#fff3e0' : 
+  admin.js:1930:                                          teacher.area_trabajo === 'primaria' ? '#e3f2fd' : 
+  admin.js:1931:                                          teacher.area_trabajo === 'secundaria' ? '#f3e5f5' : 
+'#e8f5e9'};
+  admin.js:1933:                                teacher.area_trabajo === 'primaria' ? '#1565c0' : 
+  admin.js:1934:                                teacher.area_trabajo === 'secundaria' ? '#7b1fa2' : '#2e7d32'};
+  admin.js:1935:                        border: 1px solid ${teacher.area_trabajo === 'preescolar' ? '#ffb74d' : 
+  admin.js:1936:                                          teacher.area_trabajo === 'primaria' ? '#90caf9' : 
+  admin.js:1937:                                          teacher.area_trabajo === 'secundaria' ? '#ce93d8' : 
+'#a5d6a7'};
+  admin.js:1938:                    ">
+  admin.js:1939:                        ${areaText[teacher.area_trabajo] || 'Primaria'}
+  admin.js:1940:                    </span>
+  admin.js:1941:                </td>
+  admin.js:1942:                <td>${cargoText[teacher.cargo] || 'Docente'}</td>
+> admin.js:1943:                <td>${this.escapeHtml(teacher.correo)}</td>
+> admin.js:1944:                <td>${this.escapeHtml(teacher.telefono)}</td>
+  admin.js:1945:                <td>
+  admin.js:1946:                    <button class="btn-action view-students" title="Ver Estudiantes" 
+data-action="view-students" style="
+  admin.js:1947:                        background: none;
+  admin.js:1948:                        border: none;
+  admin.js:1949:                        color: #4CAF50;
+  admin.js:1950:                        cursor: pointer;
+  admin.js:1951:                        padding: 5px;
+  admin.js:1952:                        margin: 0 2px;
+  admin.js:1953:                        font-size: 16px;
+  admin.js:1954:                    ">
+  admin.js:2103:                </tr>
+  admin.js:2104:            `;
+  admin.js:2105:            return;
+  admin.js:2106:        }
+  admin.js:2107:        
+  admin.js:2108:        console.log('=== Generating table HTML ===');
+  admin.js:2109:        const rows = subjects.map(subject => {
+  admin.js:2110:            console.log('Processing subject:', subject);
+  admin.js:2111:            return `
+  admin.js:2112:            <tr data-id="${subject.id}">
+> admin.js:2113:                <td>${this.escapeHtml(subject.codigo)}</td>
+> admin.js:2114:                <td>${this.escapeHtml(subject.nombre)}</td>
+  admin.js:2115:                <td>${subject.grado}</td>
+> admin.js:2116:                <td>${this.escapeHtml(subject.docente_nombre || 'Sin asignar')}</td>
+  admin.js:2117:                <td>${subject.horas_semanales}</td>
+  admin.js:2118:                <td>
+  admin.js:2119:                    <span class="status" style="
+  admin.js:2120:                        display: inline-block;
+  admin.js:2121:                        padding: 4px 12px;
+  admin.js:2122:                        border-radius: 20px;
+  admin.js:2123:                        font-size: 12px;
+  admin.js:2124:                        font-weight: 500;
+  admin.js:2125:                        background-color: ${subject.estado === 'activa' ? '#4CAF50' : '#f44336'};
+  admin.js:2126:                        color: white;
+  admin.js:3682:                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid 
+#ddd;">Cédula</th>
+  admin.js:3683:                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid 
+#ddd;">Nombre</th>
+  admin.js:3684:                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid 
+#ddd;">Nivel</th>
+  admin.js:3685:                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid 
+#ddd;">Grado/Año</th>
+  admin.js:3686:                        <th style="padding: 12px; text-align: left; border-bottom: 2px solid 
+#ddd;">Sección</th>
+  admin.js:3687:                    </tr>
+  admin.js:3688:                </thead>
+  admin.js:3689:                <tbody>
+  admin.js:3690:                    ${students.map(s => `
+  admin.js:3691:                        <tr style="border-bottom: 1px solid #eee;">
+> admin.js:3692:                            <td style="padding: 10px;">${this.escapeHtml(s.cedula)}</td>
+> admin.js:3693:                            <td style="padding: 10px;">${this.escapeHtml(s.nombre_completo)}</td>
+  admin.js:3694:                            <td style="padding: 10px;">${s.nivel === 'preescolar' ? 'Preescolar' : 
+s.nivel === 'primaria' ? 'Primaria' : 'Secundaria'}</td>
+  admin.js:3695:                            <td style="padding: 10px;">${s.grado?.replace('-', ' ') || ''}</td>
+  admin.js:3696:                            <td style="padding: 10px;">${s.seccion || '-'}</td>
+  admin.js:3697:                        </tr>
+  admin.js:3698:                    `).join('')}
+  admin.js:3699:                </tbody>
+  admin.js:3700:            </table>`
+  admin.js:3701:            : `<div style="text-align: center; padding: 40px; color: #666;">
+  admin.js:3702:                <i class="fas fa-users-slash" style="font-size: 48px; margin-bottom: 10px; display: 
+block;"></i>
+  admin.js:3703:                <p>No hay estudiantes asignados a este docente</p>
+  admin.js:3720:                    background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+  admin.js:3721:                    color: white;
+  admin.js:3722:                    padding: 20px 25px;
+  admin.js:3723:                    display: flex;
+  admin.js:3724:                    justify-content: space-between;
+  admin.js:3725:                    align-items: center;
+  admin.js:3726:                ">
+  admin.js:3727:                    <div>
+  admin.js:3728:                        <h3 style="margin: 0; font-size: 1.3rem;">
+  admin.js:3729:                            <i class="fas fa-users" style="margin-right: 10px;"></i>
+> admin.js:3730:                            Estudiantes de ${this.escapeHtml(teacher.nombre_completo)}
+  admin.js:3731:                        </h3>
+  admin.js:3732:                        <p style="margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.9;">
+  admin.js:3733:                            ${teacher.especialidad || 'Docente'} - ${teacher.area_trabajo === 
+'preescolar' ? 'Preescolar' : teacher.area_trabajo === 'primaria' ? 'Primaria' : teacher.area_trabajo === 'secundaria' 
+? 'Secundaria' : 'Todas las Áreas'}
+  admin.js:3734:                        </p>
+  admin.js:3735:                    </div>
+  admin.js:3736:                    <span class="close-students-modal" style="
+  admin.js:3737:                        font-size: 28px;
+  admin.js:3738:                        cursor: pointer;
+  admin.js:3739:                        opacity: 0.8;
+  admin.js:3740:                        transition: opacity 0.2s;
+  admin.js:3946:        } finally {
+  admin.js:3947:            if (button) {
+  admin.js:3948:                button.textContent = originalText;
+  admin.js:3949:                button.disabled = false;
+  admin.js:3950:            }
+  admin.js:3951:        }
+  admin.js:3952:    }
+  admin.js:3953:    
+  admin.js:3954:    // ========== UTILIDADES ==========
+  admin.js:3955:    
+> admin.js:3956:    escapeHtml(text) {
+  admin.js:3957:        if (!text) return '';
+  admin.js:3958:        const div = document.createElement('div');
+  admin.js:3959:        div.textContent = text;
+  admin.js:3960:        return div.innerHTML;
+  admin.js:3961:    }
+  admin.js:3962:    
+  admin.js:3963:
+  admin.js:3964:
+  admin.js:3965:    // Mobile menu functionality
+  admin.js:3966:    toggleMobileMenu() {
+
+

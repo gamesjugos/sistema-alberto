@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de displaySubjects</title>
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            color: white;
+        }
+        .status.active {
+            background-color: #4CAF50;
+        }
+        .status.inactive {
+            background-color: #f44336;
+        }
+        .btn-action {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #2196F3;
+            padding: 5px;
+            margin: 0 2px;
+        }
+        .btn-action.delete {
+            color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prueba de displaySubjects</h1>
+    <button onclick="testDisplaySubjects()">Cargar Materias</button>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Grado</th>
+                <th>Docente</th>
+                <th>Horas Semanales</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody id="subjectsTableBody">
+        </tbody>
+    </table>
+
+    <script>
+        // Simulación de la función displaySubjects
+        function displaySubjects(subjects) {
+            console.log('=== displaySubjects() ===');
+            console.log('1. Subjects:', subjects);
+            console.log('2. Subjects length:', subjects.length);
+            
+            const tableBody = document.getElementById('subjectsTableBody');
+            console.log('8. tableBody:', tableBody);
+            if (!tableBody) return;
+            
+            if (!subjects || subjects.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                            <i class=\"fas fa-book\" style=\"font-size: 48px; margin-bottom: 10px; display: block;\"></i>
+                            No hay materias registradas
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            console.log('=== Generating table HTML ===');
+            
+            // Limpiar tabla
+            tableBody.innerHTML = '';
+            
+            // Crear filas individuales de forma más básica
+            for (let i = 0; i < subjects.length; i++) {
+                const subject = subjects[i];
+                const row = document.createElement('tr');
+                row.dataset.id = subject.id;
+                
+                // Código
+                const tdCodigo = document.createElement('td');
+                tdCodigo.textContent = subject.codigo;
+                row.appendChild(tdCodigo);
+                
+                // Nombre
+                const tdNombre = document.createElement('td');
+                tdNombre.textContent = subject.nombre;
+                row.appendChild(tdNombre);
+                
+                // Grado
+                const tdGrado = document.createElement('td');
+                tdGrado.textContent = subject.grado;
+                row.appendChild(tdGrado);
+                
+                // Docente
+                const tdDocente = document.createElement('td');
+                tdDocente.textContent = subject.docente_nombre || 'Sin asignar';
+                row.appendChild(tdDocente);
+                
+                // Horas Semanales
+                const tdHoras = document.createElement('td');
+                tdHoras.textContent = subject.horas_semanales;
+                row.appendChild(tdHoras);
+                
+                // Estado
+                const tdEstado = document.createElement('td');
+                const statusSpan = document.createElement('span');
+                statusSpan.className = 'status';
+                statusSpan.style.display = 'inline-block';
+                statusSpan.style.padding = '4px 12px';
+                statusSpan.style.borderRadius = '20px';
+                statusSpan.style.fontSize = '12px';
+                statusSpan.style.fontWeight = '500';
+                statusSpan.style.backgroundColor = subject.estado === 'activa' ? '#4CAF50' : '#f44336';
+                statusSpan.style.color = 'white';
+                statusSpan.textContent = subject.estado === 'activa' ? 'Activa' : 'Inactiva';
+                tdEstado.appendChild(statusSpan);
+                row.appendChild(tdEstado);
+                
+                // Acciones
+                const tdAcciones = document.createElement('td');
+                
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-action edit';
+                btnEdit.title = 'Editar';
+                btnEdit.dataset.action = 'edit';
+                btnEdit.style.background = 'none';
+                btnEdit.style.border = 'none';
+                btnEdit.style.color = '#2196F3';
+                btnEdit.style.cursor = 'pointer';
+                btnEdit.style.padding = '5px';
+                btnEdit.style.margin = '0 2px';
+                btnEdit.style.fontSize = '16px';
+                btnEdit.innerHTML = '<i class=\"fas fa-edit\"></i>';
+                tdAcciones.appendChild(btnEdit);
+                
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-action delete';
+                btnDelete.title = 'Eliminar';
+                btnDelete.dataset.action = 'delete';
+                btnDelete.style.background = 'none';
+                btnDelete.style.border = 'none';
+                btnDelete.style.color = '#f44336';
+                btnDelete.style.cursor = 'pointer';
+                btnDelete.style.padding = '5px';
+                btnDelete.style.margin = '0 2px';
+                btnDelete.style.fontSize = '16px';
+                btnDelete.innerHTML = '<i class=\"fas fa-trash\"></i>';
+                tdAcciones.appendChild(btnDelete);
+                
+                row.appendChild(tdAcciones);
+                
+                tableBody.appendChild(row);
+            }
+            
+            console.log('Table body after update (children count):', tableBody.children.length);
+            const rowsCount = tableBody.querySelectorAll('tr').length;
+            console.log('Number of tr elements:', rowsCount);
+        }
+
+        // Función de prueba
+        function testDisplaySubjects() {
+            console.log('=== testDisplaySubjects() ===');
+            try {
+                // Cargar materias desde la API usando XMLHttpRequest
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', 'http://localhost:5000/api/admin/subjects', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.setRequestHeader('Accept', 'application/json');
+                
+                xhr.onload = function() {
+                    console.log('1. Response status:', xhr.status);
+                    console.log('2. Response text:', xhr.responseText);
+                    if (xhr.status === 200) {
+                        try {
+                            const data = JSON.parse(xhr.responseText);
+                            console.log('3. Materias cargadas:', data);
+                            console.log('4. Data type:', typeof data);
+                            console.log('5. Is array:', Array.isArray(data));
+                            console.log('6. Data length:', data.length);
+                            
+                            // Llamar a displaySubjects
+                            displaySubjects(data);
+                        } catch (parseError) {
+                            console.error('Parse error:', parseError);
+                            alert('Error al parsear JSON: ' + parseError.message);
+                        }
+                    } else {
+                        throw new Error(`API error: ${xhr.status}`);
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    throw new Error('Network error');
+                };
+                
+                xhr.send();
+            } catch (error) {
+                console.error('Error:', error);
+                console.error('Stack trace:', error.stack);
+                alert('Error al cargar materias: ' + error.message);
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Llamar a testDisplaySubjects al cargar la página
+        window.addEventListener('load', function() {
+            console.log('Página cargada');
+            testDisplaySubjects();
+        });
+    </script>
+</body>
+</html>

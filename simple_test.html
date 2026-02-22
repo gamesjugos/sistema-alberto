@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Filtrado de Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #f8f9fa;
+            color: #333;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #e2e6ea;
+        }
+        button.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .results {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test de Filtrado de Materias</h1>
+    
+    <div class="test-section">
+        <h2>Prueba de API y Filtrado</h2>
+        <div class="filter-section">
+            <label>Seleccionar Grado:</label>
+            <button class="grade-btn active" data-grade="">Todos los grados</button>
+            <button class="grade-btn" data-grade="1er-año">1er Año</button>
+            <button class="grade-btn" data-grade="2do-año">2do Año</button>
+            <button class="grade-btn" data-grade="3er-año">3er Año</button>
+            <button class="grade-btn" data-grade="4to-año">4to Año</button>
+            <button class="grade-btn" data-grade="5to-año">5to Año</button>
+        </div>
+        
+        <div class="results">
+            <h3>Resultados:</h3>
+            <div id="loading" class="loading" style="display: none;">Cargando materias...</div>
+            <div id="error" style="color: red; display: none;"></div>
+            <table id="resultsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Grado</th>
+                        <th>Nivel</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                </tbody>
+            </table>
+            <div id="count" style="margin-top: 10px; font-weight: bold;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Función para probar el filtrado
+        async function testFilter(selectedGrade) {
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const resultsBody = document.getElementById('resultsBody');
+            const countDiv = document.getElementById('count');
+            
+            // Limpiar resultados anteriores
+            resultsBody.innerHTML = '';
+            errorDiv.style.display = 'none';
+            countDiv.textContent = '';
+            
+            // Mostrar loading
+            loadingDiv.style.display = 'block';
+            
+            try {
+                // Construir URL de API
+                let url = '/api/admin/subjects';
+                if (selectedGrade) {
+                    url = `/api/admin/subjects?grade=${encodeURIComponent(selectedGrade)}`;
+                }
+                
+                console.log('Probar API con URL:', url);
+                
+                // Llamar a la API
+                const response = await fetch(url);
+                console.log('Respuesta de API:', response);
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Datos recibidos:', data);
+                
+                // Verificar si data es un array
+                if (!Array.isArray(data)) {
+                    throw new Error(`La API no devolvió un array: ${typeof data}`);
+                }
+                
+                // Mostrar resultados
+                if (data.length === 0) {
+                    resultsBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 20px;">
+                                No hay materias para el grado seleccionado
+                            </td>
+                        </tr>
+                    `;
+                } else {
+                    data.forEach(subject => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${subject.id}</td>
+                            <td>${subject.name}</td>
+                            <td>${subject.grade}</td>
+                            <td>${subject.level}</td>
+                        `;
+                        resultsBody.appendChild(row);
+                    });
+                }
+                
+                countDiv.textContent = `Total de materias: ${data.length}`;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorDiv.textContent = `Error: ${error.message}`;
+                errorDiv.style.display = 'block';
+            } finally {
+                loadingDiv.style.display = 'none';
+            }
+        }
+        
+        // Event listeners para los botones de grado
+        const gradeButtons = document.querySelectorAll('.grade-btn');
+        gradeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Obtener el valor del botón
+                const grade = this.getAttribute('data-grade');
+                console.log('Grado seleccionado:', grade);
+                
+                // Actualizar el estado activo de los botones
+                gradeButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Llamar a la función de filtrado
+                testFilter(grade);
+            });
+        });
+        
+        // Cargar datos iniciales
+        testFilter();
+    </script>
+</body>
+</html>

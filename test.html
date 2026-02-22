@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Complejo Educativo Fray Lucas de Zaragoza</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <script>
+// Verificar autenticación antes de cargar la página
+    if (!localStorage.getItem('currentUser')) {
+        window.location.href = 'login.html';
+    }
+    </script>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="header-container">
+            <div class="logo">
+                <img src="log.png"style="width: 60px; height: 60px; border-radius: 8px; margin-right: 15px;">
+                <div class="logo-text">
+                    <h1>Complejo Educativo Fray Lucas de Zaragoza</h1>
+                    <p>Panel de Administración</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <span id="adminName">Administrador</span>
+                <div class="user-actions">
+                    <button id="logoutBtn" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Navegación del panel">
+        <ul class="nav-links" role="menubar">
+            <li role="none">
+                <a href="#dashboard" class="nav-link active" role="menuitem"
+                aria-current="page">
+                    <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                    <span>Panel de control</span>
+                </a>
+            </li>
+            <li>
+                <a href="#estudiantes" class="nav-link">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Gestión de Estudiantes</span>
+                </a>
+            </li>
+            <li>
+                <a href="#docentes" class="nav-link">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Gestión de Personal</span>
+                </a>
+            </li>
+            <li>
+                <a href="#materias" class="nav-link">
+                    <i class="fas fa-book"></i>
+                    <span>Gestión de Materias</span>
+                </a>
+            </li>
+            <li>
+                <a href="#notas" class="nav-link">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Gestión de Notas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#constancias" class="nav-link">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>Constancias</span>
+                </a>
+            </li>
+            <li>
+                <a href="#horarios" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Horarios</span>
+                </a>
+            </li>
+            <li>
+                <a href="#transicion" class="nav-link">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Transición de Estudiantes</span>
+                </a>
+            </li>
+            <li>
+                <a href="#reportes" class="nav-link">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reportes</span>
+                </a>
+            </li>
+            <li>
+                <a href="#acerca" class="nav-link">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Acerca de</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section">
+            <div class="section-header">
+                <h2>Panel de control</h2>
+                <p>Resumen general del sistema</p>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalStudents">--</h3>
+                        <p>Estudiantes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalTeachers">--</h3>
+                        <p>Docentes</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalSubjects">--</h3>
+                        <p>Materias</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-school"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalGrades">--</h3>
+                        <p>Grados</p>
+                    </div>
+                </div>
+            </div>
+
+                <div class="recent-activity">
+                    <h3>Actividad Reciente</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <i class="fas fa-user-plus"></i>
+                            <div class="activity-content">
+                                <p>Nuevo estudiante registrado: María González</p>
+                                <span class="activity-time">Hace 5 minutos</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-edit"></i>
+                            <div class="activity-content">
+                                <p>Notas actualizadas: Matemáticas 3ro</p>
+                                <span class="activity-time">Hace 1 hora</span>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-file-pdf"></i>
+                            <div class="activity-content">
+                                <p>Constancia generada: Prof. Carlos Rodríguez</p>
+                                <span class="activity-time">Hace 2 horas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gestión de Estudiantes -->
+        <section id="estudiantes" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Estudiantes</h2>
+                <p>Administrar información de estudiantes</p>
+            </div>
+            
+            <div class="action-bar">
+                <button class="btn btn-primary" id="addStudentBtn" 
+                        aria-label="Agregar nuevo estudiante">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Agregar Estudiante
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchStudent" placeholder="Buscar estudiante...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                       <tr>
+                            <th>Cédula</th>
+                            <th>Nombre Completo</th>
+                            <th>Edad</th>
+                            <th>Fecha Nac.</th>
+                            <th>Sexo</th>
+                            <th>Grado</th>
+                            <th>Sección</th>
+                            <th>Representante</th>
+                            <th>Teléfono</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr id="noStudentsMessage" style="display: none;">
+                            <td colspan="9" class="text-center">
+                                <i class="fas fa-users-slash"></i>
+                                No hay estudiantes registrados
+                            </td>
+                      <!-- Los datos se cargarán dinámicamente desde la base de datos -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Gestión de Docentes -->
+        <section id="docentes" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Docentes</h2>
+                <p>Administrar información del personal docente</p>
+            </div>
+            
+            <div class="action-bar">
+                <button class="btn btn-primary" id="addTeacherBtn">
+                    <i class="fas fa-plus"></i> Agregar Docente
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchTeacher" placeholder="Buscar docente...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                       <tr>
+                            <th>Cédula/Código</th>
+                            <th>Nombre Completo</th>
+                            <th>Especialidad</th>
+                            <th>Área</th>
+                            <th>Cargo</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachersTableBody">
+                        <!-- Los datos se cargarán dinámicamente desde la base de datos -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Gestión de Materias -->
+        <section id="materias" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Materias</h2>
+                <p>Administrar materias por año académico</p>
+            </div>
+            
+            <div class="action-bar">
+                <button class="btn btn-primary" id="addSubjectBtn">
+                    <i class="fas fa-plus"></i> Agregar Materia
+                </button>
+                <select id="gradeFilter">
+                    <option value="">Todos los grados</option>
+                    <option value="1er-año">1er Año</option>
+                    <option value="2do-año">2do Año</option>
+                    <option value="3er-año">3er Año</option>
+                    <option value="4to-año">4to Año</option>
+                    <option value="5to-año">5to Año</option>
+                </select>
+                <button class="btn btn-success" id="downloadSubjectsPDFBtn">
+                    <i class="fas fa-download"></i> Descargar PDF
+                </button>
+                <div class="search-box">
+                    <input type="text" id="searchSubject" placeholder="Buscar materia...">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Grado</th>
+                            <th>Docente</th>
+                            <th>Horas Semanales</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subjectsTableBody">
+                        <!-- Los datos se cargarán dinámicamente desde la base de datos -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Gestión de Notas -->
+        <section id="notas" class="content-section active">
+    <div class="section-header">
+        <h2>Gestión de Notas</h2>
+        <p>Modificar y administrar calificaciones</p>
+    </div>
+    
+    <div class="filters">
+        <select id="notasNivel">
+            <option value="">Seleccionar Nivel</option>
+            <option value="preescolar">Preescolar</option>
+            <option value="primaria">Primaria</option>
+            <option value="secundaria">Secundaria</option>
+        </select>
+        <select id="notasGrado">
+            <option value="">Primero seleccione nivel</option>
+        </select>
+        <select id="notasSeccion">
+            <option value="">Seleccionar Sección</option>
+            <option value="A">Sección A</option>
+            <option value="B">Sección B</option>
+            <option value="C">Sección C</option>
+            <option value="D">Sección D</option>
+        </select>
+        <select id="notasMateria">
+            <option value="">Seleccionar Materia</option>
+            <!-- Las materias se cargarán dinámicamente según el grado seleccionado -->
+        </select>
+        <select id="notasLapso">
+            <option value="">Seleccionar Lapso</option>
+            <option value="1">1er Lapso</option>
+            <option value="2">2do Lapso</option>
+            <option value="3">3er Lapso</option>
+        </select>
+        <button class="btn btn-primary" id="loadGradesBtn">
+            <i class="fas fa-search"></i> Cargar Notas
+        </button>
+    </div>
+
+    <div class="table-container" id="gradesContainer" style="display: none;">
+        <div class="grades-header">
+            <h4 id="gradesTitle">Notas de <span id="selectedGradeSection"></span> - <span id="selectedSubject"></span></h4>
+            <button class="btn btn-success" id="saveAllGradesBtn">
+                <i class="fas fa-save"></i> Guardar Todas las Notas
+            </button>
+        </div>
+        <table class="data-table" id="gradesTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Estudiante</th>
+                    <th>Cédula</th>
+                    <th>1er Lapso</th>
+                    <th>2do Lapso</th>
+                    <th>3er Lapso</th>
+                    <th>Nota Final</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="gradesStudentsBody">
+                <!-- Los datos se cargarán dinámicamente -->
+            </tbody>
+        </table>
+        <div class="grades-summary" id="gradesSummary" style="display: none;">
+            <div class="summary-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Estudiantes:</span>
+                    <span class="stat-value" id="totalStudentsCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Promedio General:</span>
+                    <span class="stat-value" id="averageGrade">0.00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Aprobados:</span>
+                    <span class="stat-value" id="approvedCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Reprobados:</span>
+                    <span class="stat-value" id="failedCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+        </section>
+
+        <!-- Generador de Constancias -->
+        <section id="constancias" class="content-section">
+            <div class="section-header">
+                <h2>Generador de Constancias</h2>
+                <p>Generar constancias de trabajo para personal</p>
+            </div>
+            
+            <div class="certificate-generator">
+                <div class="generator-form">
+                    <h3>Generar Constancia</h3>
+                    <div class="form-group">
+                        <label for="cedulaInput">Número de Cédula:</label>
+                        <input type="text" id="cedulaInput" placeholder="Ej: 15.987.654">
+                        <button class="btn btn-primary" id="searchPersonBtn">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                    
+                    <div id="personInfo" class="person-info" style="display: none;">
+                        <h4>Información del Personal</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Nombre:</label>
+                                <input type="text" id="infoNombre" placeholder="Ingrese el nombre">
+                            </div>
+                            <div class="info-item">
+                                <label>Cédula:</label>
+                                <input type="text" id="infoCedula" placeholder="Ingrese la cédula">
+                            </div>
+                            <div class="info-item">
+                                <label>Cargo:</label>
+                                <input type="text" id="infoCargo" placeholder="Ingrese el cargo">
+                            </div>
+                            <div class="info-item">
+                                <label>Fecha de Ingreso:</label>
+                                <input type="date" id="infoFechaIngreso">
+                            </div>
+                            <div class="info-item">
+                                <label>Fecha de Emisión:</label>
+                                <input type="date" id="infoFechaEmision">
+                            </div>
+                            <div class="info-item" id="salaryField" style="display: none;">
+                                <label>Salario:</label>
+                                <input type="text" id="infoSalario" placeholder="Ingrese el salario">
+                            </div>
+                            <div class="info-item" id="antiguedadField" style="display: none;">
+                                <label>Antigüedad:</label>
+                                <input type="text" id="infoAntiguedad" placeholder="Ingrese la antigüedad">
+                            </div>
+                            <div class="info-item" id="gradoField" style="display: none;">
+                                <label>Grado:</label>
+                                <input type="text" id="infoGrado" placeholder="Ingrese el grado">
+                            </div>
+                            <div class="info-item" id="nivelField" style="display: none;">
+                                <label>Nivel:</label>
+                                <input type="text" id="infoNivel" placeholder="Ingrese el nivel">
+                            </div>
+                            <div class="info-item" id="seccionField" style="display: none;">
+                                <label>Sección:</label>
+                                <input type="text" id="infoSeccion" placeholder="Ingrese la sección">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="certificateType">Tipo de Constancia:</label>
+                            <select id="certificateType">
+                                <option value="servicio">Constancia de Servicio</option>
+                                <option value="sueldo">Constancia de Sueldo</option>
+                                <option value="antiguedad">Constancia de Antigüedad</option>
+                                <option value="estudio">Constancia de Estudio</option>
+                            </select>
+                        </div>
+                        
+                        <button class="btn btn-success" id="generatePdfBtn">
+                            <i class="fas fa-file-pdf"></i> Generar PDF
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="certificate-preview">
+                <h3>Vista Previa de la Constancia</h3>
+                <div class="preview-content" id="certificatePreview">
+                    <div class="certificate-document">
+                        <!-- Bordes decorativos -->
+                        <div class="certificate-border certificate-border-top"></div>
+                        <div class="certificate-border certificate-border-bottom"></div>
+                        <div class="certificate-border certificate-border-left"></div>
+                        <div class="certificate-border certificate-border-right"></div>
+
+                        <!-- Encabezado con logo y título -->
+                        <div class="certificate-header">
+                            <div class="certificate-logo-section">
+                                <img src="log.png" alt="Logo del Colegio" class="certificate-logo" style="width: 120px; height: 120px; border-radius: 15px; object-fit: contain;">
+                                <div class="certificate-school-info">
+                                    <h1 class="school-name">Complejo Educativo Fray Lucas de Zaragoza</h1>
+                                    <p class="school-rif">RIF: G200000090</p>
+                                    <p class="school-location">Vuelta Larga, Parroquia La Pica, Maturín - Edo. Monagas</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cuerpo principal -->
+                        <div class="certificate-body">
+                            <div class="certificate-title-section">
+                                <h2 class="certificate-main-title">CONSTANCIA DE SERVICIO</h2>
+                                <div class="decorative-line"></div>
+                            </div>
+
+                            <div class="certificate-content">
+                                <p class="certificate-intro">
+                                    El suscrito, <strong>Lic. Carlos Mendoza</strong>, Director del Complejo Educativo Fray Lucas de Zaragoza,
+                                    hace constar por medio de la presente que:
+                                </p>
+
+                                <p class="person-details">
+                                    El(la) ciudadano(a) <span class="person-name" id="previewNombre">[NOMBRE COMPLETO]</span>,
+                                    portador(a) de la cédula de identidad N° <span class="person-id" id="previewCedula">[CÉDULA]</span>,
+                                    se desempeña en esta institución educativa en el cargo de
+                                    <span class="person-position" id="previewCargo">[CARGO]</span>,
+                                    desde el <span class="person-start-date" id="previewFechaIngreso">[FECHA DE INGRESO]</span>.
+                                </p>
+
+                                <p class="certificate-closing">
+                                    Constancia que se expide a petición de la parte interesada en la ciudad de Maturín,
+                                    a los <span class="current-date">15 días del mes de octubre de 2024</span>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Pie de página con firma -->
+                        <div class="certificate-footer">
+                            <div class="signature-section">
+                                <div class="signature-line">
+                                    _______________________________
+                                </div>
+                                <div class="signature-info">
+                                    <p class="signature-name">Lic. Carlos Mendoza</p>
+                                    <p class="signature-title">Director</p>
+                                    <p class="signature-institution">Complejo Educativo Fray Lucas de Zaragoza</p>
+                                </div>
+                            </div>
+
+                            <!-- Sello institucional -->
+                            <div class="certificate-seal">
+                                <div class="seal-circle">
+                                    <span class="seal-text">CERTIFICADO<br>OFICIAL</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+<!-- Agregar después de la sección de constancias laborales -->
+
+<!-- Generador de Constancias de Estudio -->
+        <section id="constancias-estudio" class="content-section">
+            <div class="section-header">
+                <h2>Constancias de Estudio</h2>
+                <p>Generar constancias de matrícula y estudio para estudiantes</p>
+            </div>
+            
+            <div class="study-certificate-generator">
+                <div class="generator-form">
+                    <h3>Buscar Estudiante</h3>
+                    <div class="form-group">
+                        <label for="studentCedulaInput">Cédula del Estudiante:</label>
+                        <input type="text" id="studentCedulaInput" placeholder="Ej: 28.123.456">
+                        <button class="btn btn-primary" id="searchStudentBtn">
+                            <i class="fas fa-search"></i> Buscar Estudiante
+                        </button>
+                    </div>
+                    
+                    <div id="studentInfo" class="person-info" style="display: none;">
+                        <h4>Información del Estudiante</h4>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Nombre Completo:</label>
+                                <span id="studentNombre">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Cédula:</label>
+                                <span id="studentCedula">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Grado y Sección:</label>
+                                <span id="studentGradoSeccion">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Edad:</label>
+                                <span id="studentEdad">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Representante:</label>
+                                <span id="studentRepresentante">-</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Teléfono Representante:</label>
+                                <span id="studentTelefonoRep">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="certificateStudyType">Tipo de Constancia:</label>
+                            <select id="certificateStudyType">
+                                <option value="matricula">Constancia de Matrícula</option>
+                                <option value="estudio">Constancia de Estudio</option>
+                                <option value="conducta">Constancia de Buena Conducta</option>
+                                <option value="notas">Constancia de Notas</option>
+                                <option value="asistencia">Constancia de Asistencia</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="periodoGroup" style="display: none;">
+                            <label for="certificatePeriodo">Período Académico:</label>
+                            <select id="certificatePeriodo">
+                                <option value="2024-2025">2024-2025</option>
+                                <option value="2023-2024">2023-2024</option>
+                                <option value="2022-2023">2022-2023</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="asistenciaGroup" style="display: none;">
+                            <label for="asistenciaPorcentaje">Porcentaje de Asistencia:</label>
+                            <input type="number" id="asistenciaPorcentaje" min="0" max="100" value="95" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="certificateObservations">Observaciones (Opcional):</label>
+                            <textarea id="certificateObservations" rows="3" placeholder="Observaciones adicionales..."></textarea>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button class="btn btn-success" id="generateStudyPdfBtn">
+                                <i class="fas fa-file-pdf"></i> Generar Constancia
+                            </button>
+                            <button class="btn btn-info" id="previewStudyCertificateBtn">
+                                <i class="fas fa-eye"></i> Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="certificate-preview">
+                    <h3>Vista Previa de la Constancia</h3>
+                    <div class="preview-content" id="studyCertificatePreview">
+                        <div class="certificate-document" id="studyCertificateDocument">
+                            <!-- El contenido se generará dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="recent-certificates" style="margin-top: 30px;">
+                <h3>Constancias Recientes Generadas</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Estudiante</th>
+                                <th>Cédula</th>
+                                <th>Tipo de Constancia</th>
+                                <th>Código</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentCertificatesTable">
+                            <!-- Se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- Gestión de Horarios -->
+        <section id="horarios" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Horarios</h2>
+                <p>Ver e imprimir horarios de docentes</p>
+            </div>
+
+            <div class="schedule-filters">
+                <div class="form-group">
+                    <label for="teacherSelect">Seleccionar Docente:</label>
+                    <select id="teacherSelect">
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="loadScheduleBtn">
+                    <i class="fas fa-search"></i> Cargar Horario
+                </button>
+            </div>
+
+            <div class="schedule-container" id="adminScheduleContainer" style="display: none;">
+                <div class="schedule-actions" style="text-align: right; margin-bottom: 20px;">
+                    <button class="btn btn-primary" id="printAdminScheduleBtn">
+                        <i class="fas fa-print"></i> Imprimir Horario
+                    </button>
+                </div>
+                <div class="schedule">
+                    <div class="schedule-header">
+                        <div class="time-column">Hora</div>
+                        <div class="day">Lunes</div>
+                        <div class="day">Martes</div>
+                        <div class="day">Miércoles</div>
+                        <div class="day">Jueves</div>
+                        <div class="day">Viernes</div>
+                    </div>
+                    <div class="schedule-body">
+                        <div class="schedule-row">
+                            <div class="time">7:00 - 8:00</div>
+                            <div class="class math">Matemáticas 3A</div>
+                            <div class="class free"></div>
+                            <div class="class math">Matemáticas 3A</div>
+                            <div class="class free"></div>
+                            <div class="class math">Matemáticas 3A</div>
+                        </div>
+                        <div class="schedule-row">
+                            <div class="time">8:00 - 9:00</div>
+                            <div class="class physics">Física 3B</div>
+                            <div class="class math">Matemáticas 3B</div>
+                            <div class="class physics">Física 3B</div>
+                            <div class="class math">Matemáticas 3B</div>
+                            <div class="class physics">Física 3B</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Agregar después de la sección de horarios de docentes -->
+
+        <!-- Gestión de Notas -->
+        <section id="notas" class="content-section">
+            <div class="section-header">
+                <h2>Gestión de Notas</h2>
+                <p>Registrar y consultar notas de estudiantes por nivel, grado y sección</p>
+            </div>
+            
+            <div class="grades-controls">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="notasNivel">Nivel Educativo:</label>
+                        <select id="notasNivel" onchange="admin.actualizarGradosNotas()">
+                            <option value="">Seleccionar Nivel</option>
+                            <option value="primaria">Primaria</option>
+                            <option value="secundaria">Secundaria</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="notasGrado">Grado/Año:</label>
+                        <select id="notasGrado">
+                            <option value="">Primero seleccione nivel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="notasSeccion">Sección:</label>
+                        <select id="notasSeccion">
+                            <option value="">Primero seleccione nivel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" id="loadStudentsForGrades">
+                            <i class="fas fa-users"></i> Cargar Estudiantes
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grades-container" id="gradesContainer" style="display: none;">
+                <div class="grades-actions" style="text-align: right; margin-bottom: 20px;">
+                    <button class="btn btn-success" id="saveAllGradesBtn">
+                        <i class="fas fa-save"></i> Guardar Todas las Notas
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Estudiante</th>
+                                <th>1er Lapso</th>
+                                <th>2do Lapso</th>
+                                <th>3er Lapso</th>
+                                <th>Promedio Final</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesStudentsBody">
+                            <!-- Se cargarán dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Horarios de Estudiantes -->
+        <section id="horarios-estudiantes" class="content-section">
+            <div class="section-header">
+                <h2>Horarios de Estudiantes</h2>
+                <p>Consultar horarios de estudiantes por grado y sección</p>
+            </div>
+            
+            <div class="student-schedule-controls">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentGradeSelect">Grado:</label>
+                        <select id="studentGradeSelect">
+                            <option value="">Seleccionar Grado</option>
+                            <option value="1ro">1er Año</option>
+                            <option value="2do">2do Año</option>
+                            <option value="3ro">3er Año</option>
+                            <option value="4to">4to Año</option>
+                            <option value="5to">5to Año</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentSectionSelect">Sección:</label>
+                        <select id="studentSectionSelect">
+                            <option value="">Seleccionar Sección</option>
+                            <option value="A">Sección A</option>
+                            <option value="B">Sección B</option>
+                            <option value="C">Sección C</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-primary" id="loadStudentScheduleBtn">
+                            <i class="fas fa-search"></i> Cargar Horario
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="schedule-container" id="studentScheduleContainer" style="display: none;">
+                <div class="schedule-actions">
+                    <button class="btn btn-primary" id="printStudentScheduleBtn">
+                        <i class="fas fa-print"></i> Imprimir Horario
+                    </button>
+                    <button class="btn btn-info" id="exportStudentScheduleBtn">
+                        <i class="fas fa-file-export"></i> Exportar PDF
+                    </button>
+                </div>
+                
+                <div class="schedule-header-info">
+                    <h4 id="studentScheduleTitle">Horario de <span id="scheduleGradeSection"></span></h4>
+                    <div class="schedule-period">Período: 2024-2025</div>
+                </div>
+                
+                <div class="schedule">
+                    <div class="schedule-header">
+                        <div class="time-column">Hora</div>
+                        <div class="day">Lunes</div>
+                        <div class="day">Martes</div>
+                        <div class="day">Miércoles</div>
+                        <div class="day">Jueves</div>
+                        <div class="day">Viernes</div>
+                    </div>
+                    <div class="schedule-body" id="studentScheduleBody">
+                        <!-- Se cargará dinámicamente -->
+                    </div>
+                </div>
+                
+                <div class="schedule-legend">
+                    <h5>Leyenda:</h5>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="legend-color math"></span>
+                            <span>Matemáticas</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color spanish"></span>
+                            <span>Español</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color physics"></span>
+                            <span>Física</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color chemistry"></span>
+                            <span>Química</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color english"></span>
+                            <span>Inglés</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color history"></span>
+                            <span>Historia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transición de Estudiantes -->
+        <section id="transicion" class="content-section">
+            <div class="section-header">
+                <h2>Transición de Estudiantes</h2>
+                <p>Pasar estudiantes al siguiente grado académico</p>
+            </div>
+
+            <div class="transition-controls">
+                <div class="form-group">
+                    <label for="currentGrade">Grado Actual:</label>
+                    <select id="currentGrade">
+                        <option value="">Seleccionar grado</option>
+                        <option value="preescolar">Preescolar</option>
+                        <option value="1ro">1er Año</option>
+                        <option value="2do">2do Año</option>
+                        <option value="3ro">3er Año</option>
+                        <option value="4to">4to Año</option>
+                        <option value="5to">5to Año</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="loadStudentsForTransition">
+                    <i class="fas fa-users"></i> Cargar Estudiantes
+                </button>
+            </div>
+
+            <div class="table-container" id="transitionTable" style="display: none;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Seleccionar</th>
+                            <th>Cédula</th>
+                            <th>Nombre Completo</th>
+                            <th>Grado Actual</th>
+                            <th>Sección</th>
+                            <th>Nuevo Grado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transitionStudentsBody">
+                        <!-- Students will be loaded here -->
+                    </tbody>
+                </table>
+                <div class="transition-actions" style="margin-top: 20px; text-align: center;">
+                    <button class="btn btn-success" id="executeTransition">
+                        <i class="fas fa-arrow-up"></i> Ejecutar Transición
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reportes -->
+        <section id="reportes" class="content-section">
+            <div class="section-header">
+                <h2>Reportes</h2>
+                <p>Generar reportes del sistema</p>
+            </div>
+            
+            <div class="reports-grid">
+                <div class="report-card">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Rendimiento Académico</h3>
+                    <p>Reporte de promedios y estadísticas</p>
+                    <button class="btn btn-primary">Generar</button>
+                </div>
+                <div class="report-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Matrícula</h3>
+                    <p>Reporte de estudiantes por grado</p>
+                    <button class="btn btn-primary">Generar</button>
+                </div>
+                <div class="report-card">
+                    <i class="fas fa-clipboard-check"></i>
+                    <h3>Asistencia</h3>
+                    <p>Control de asistencia del personal</p>
+                    <button class="btn btn-primary">Generar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Acerca de -->
+        <section id="acerca" class="content-section">
+            <div class="section-header">
+                <h2>Acerca del Sistema</h2>
+                <p>Información sobre el software de gestión escolar</p>
+            </div>
+
+            <div class="about-content">
+                <div class="about-card">
+                    <h3>¿Qué hace este software?</h3>
+                    <p>Es un sistema de gestión escolar diseñado para el Complejo Educativo Fray Lucas de Zaragoza, que permite la administración de estudiantes, docentes, materias, calificaciones y reportes de manera eficiente.</p>
+                </div>
+
+                <div class="about-card">
+                    <h3>Tecnologías utilizadas</h3>
+                    <p>Desarrollado con HTML5, CSS3 y JavaScript vanilla (ES6+), utilizando localStorage para persistencia de datos y librerías como jsPDF para generación de documentos.</p>
+                </div>
+
+                <div class="about-card">
+                    <h3>Derechos de Autor</h3>
+                    <p>&copy; 2025 Complejo Educativo Fray Lucas de Zaragoza. Todos los derechos reservados.</p>
+                    <p><strong>Asesor metodológico:</strong> Ing. Esp. Natali Márquez</p>
+                    <p><strong>Asesor técnico:</strong> Ing. Crisbel Moreno</p>
+                    <p><strong>Autores:</strong></p>
+                    <ul>
+                        <li>Alberto García C.I: 31.315.192</li>
+                        <li>Héctor Mayaudón C.I: 27.001.043</li>
+                        <li>Andris Campos C.I: 28.397.377</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="admin-footer">
+        <div class="container">
+            <div class="copyright">
+                <p>&copy; 2025 Complejo Educativo Fray Lucas de Zaragoza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+  <!-- Modal para agregar/editar MATERIA -->
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="subjectModalTitle">Agregar Materia</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="subjectForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalSubjectCode">Código:</label>
+                            <input type="text" id="modalSubjectCode" placeholder="Ingrese código de materia">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalSubjectName">Nombre:</label>
+                            <input type="text" id="modalSubjectName" required placeholder="Ingrese nombre de materia">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalSubjectGrade">Grado:</label>
+                            <select id="modalSubjectGrade" required>
+                                <option value="">Seleccionar grado</option>
+                                <option value="1er-año">1er Año</option>
+                                <option value="2do-año">2do Año</option>
+                                <option value="3er-año">3er Año</option>
+                                <option value="4to-año">4to Año</option>
+                                <option value="5to-año">5to Año</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalSubjectHours">Horas Semanales:</label>
+                            <input type="number" id="modalSubjectHours" min="1" max="10" value="5" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="modalSubjectDescription">Descripción:</label>
+                            <textarea id="modalSubjectDescription" rows="3" placeholder="Ingrese descripción de la materia"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalSubjectActive">Estado:</label>
+                            <select id="modalSubjectActive">
+                                <option value="true">Activa</option>
+                                <option value="false">Inactiva</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelSubjectBtn">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" id="saveSubjectBtn">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+  <!-- Modal para agregar/editar ESTUDIANTE -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Agregar Estudiante</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalCedula">Cédula:</label>
+                            <div class="cedula-container">
+                                <input type="text" id="modalCedula" placeholder="Ingrese cédula">
+                                <div class="cedula-options">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="noCedulaCheckbox">
+                                        <span class="checkmark"></span>
+                                        No tiene cédula
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="codigoEstudianteContainer" style="display: none; margin-top: 10px;">
+                                <label for="modalCodigoEstudiante">Código de Estudiante:</label>
+                                <input type="text" id="modalCodigoEstudiante" readonly style="background-color: #f5f5f5;">
+                                <small style="color: #666; font-size: 12px;">Este código se genera automáticamente. Puede cambiarse cuando obtenga cédula.</small>
+                                <br>
+                                <div style="margin-top: 8px;">
+                                    <button type="button" id="changeCodeBtn" style="padding: 4px 8px; font-size: 12px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px;">
+                                        <i class="fas fa-edit"></i> Cambiar Código
+                                    </button>
+                                    <button type="button" id="switchToCedulaBtn" style="padding: 4px 8px; font-size: 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                                        <i class="fas fa-id-card"></i> Ya tengo cédula
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalNombre">Nombre Completo:</label>
+                            <input type="text" id="modalNombre" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalFechaNacimiento">Fecha de Nacimiento:</label>
+                            <input type="date" id="modalFechaNacimiento" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalLugarNacimiento">Lugar de Nacimiento:</label>
+                            <input type="text" id="modalLugarNacimiento" placeholder="Ciudad, Estado" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalEdad">Edad:</label>
+                            <input type="number" id="modalEdad" min="5" max="25" required readonly style="background-color: #f5f5f5;">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalSexo">Sexo:</label>
+                            <select id="modalSexo" required>
+                                <option value="">Seleccionar</option>
+                                <option value="Femenino">Femenino</option>
+                                <option value="Masculino">Masculino</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="modalDireccion">Dirección:</label>
+                            <textarea id="modalDireccion" rows="2" required placeholder="Calle, número, sector, municipio"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalCorreo">Correo Electrónico:</label>
+                            <input type="email" id="modalCorreo" placeholder="ejemplo@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalTelefono">Teléfono Personal:</label>
+                            <input type="tel" id="modalTelefono" placeholder="0412-1234567">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalTelefonoCasa">Teléfono de Casa:</label>
+                            <input type="tel" id="modalTelefonoCasa" placeholder="0291-1234567">
+                        </div>
+                        <div class="form-group">
+                            <label for="modalFechaIngreso">Fecha de Ingreso:</label>
+                            <input type="date" id="modalFechaIngreso" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos de salud -->
+                    <div class="form-section">
+                        <h4>Información de Salud</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modalDiscapacidad">¿Tiene alguna discapacidad?</label>
+                                <select id="modalDiscapacidad" required>
+                                    <option value="No">No</option>
+                                    <option value="Sí">Sí</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modalTipoDiscapacidad">Tipo de Discapacidad:</label>
+                                <input type="text" id="modalTipoDiscapacidad" placeholder="Especificar si aplica">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modalEnfermedad">¿Padece alguna enfermedad?</label>
+                                <select id="modalEnfermedad" required>
+                                    <option value="No">No</option>
+                                    <option value="Sí">Sí</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modalTipoEnfermedad">Tipo de Enfermedad:</label>
+                                <input type="text" id="modalTipoEnfermedad" placeholder="Especificar si aplica">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="modalObservacionesSalud">Observaciones de Salud:</label>
+                                <textarea id="modalObservacionesSalud" rows="2" placeholder="Alergias, medicamentos, otras condiciones..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- NUEVO CÓDIGO - REEMPLAZA LO ANTERIOR CON ESTO -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="modalNivel">Nivel Educativo:</label>
+                            <select id="modalNivel" required onchange="actualizarGradosYSecciones()">
+                                <option value="">Seleccionar</option>
+                                <option value="preescolar">Preescolar</option>
+                                <option value="primaria">Primaria</option>
+                                <option value="secundaria">Secundaria</option>
+                                <option value="media-tecnica">Media Técnica</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="modalGrado">Grado/Año:</label>
+                            <select id="modalGrado" required disabled>
+                                <option value="">Primero seleccione nivel</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="seccionRow">
+                        <div class="form-group">
+                            <label for="modalSeccion">Sección:</label>
+                            <select id="modalSeccion" required disabled>
+                                <option value="">Primero seleccione nivel</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>Información del Representante</h4>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modalRepresentante">Nombre del Representante:</label>
+                                <input type="text" id="modalRepresentante" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="modalCedulaRepresentante">Cédula del Representante:</label>
+                                <input type="text" id="modalCedulaRepresentante" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="modalParentesco">Parentesco:</label>
+                                <select id="modalParentesco" required>
+                                    <option value="">Seleccionar</option>
+                                    <option value="Madre">Madre</option>
+                                    <option value="Padre">Padre</option>
+                                    <option value="Tío/a">Tío/a</option>
+                                    <option value="Abuelo/a">Abuelo/a</option>
+                                    <option value="Hermano/a">Hermano/a</option>
+                                    <option value="Otro">Otro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="modalTelefonoRepresentante">Teléfono del Representante:</label>
+                                <input type="tel" id="modalTelefonoRepresentante" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="modalCorreoRepresentante">Correo del Representante:</label>
+                                <input type="email" id="modalCorreoRepresentante" placeholder="representante@email.com">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="saveBtn">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar DOCENTE -->
+    <div id="teacherModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="teacherModalTitle">Agregar Docente</h3>
+                <span class="close-teacher">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="teacherForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherCedula">Cédula:</label>
+                            <input type="text" id="teacherCedula" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherNombre">Nombre Completo:</label>
+                            <input type="text" id="teacherNombre" required>
+                        </div>
+                    </div>
+                     <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherFechaNacimiento">Fecha de Nacimiento:</label>
+                            <input type="date" id="teacherFechaNacimiento" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherEdad">Edad:</label>
+                            <input type="number" id="teacherEdad" min="20" max="80" required readonly style="background-color: #f5f5f5;">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherCorreo">Correo Electrónico:</label>
+                            <input type="email" id="teacherCorreo" placeholder="ejemplo@colegio.edu" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherEspecialidad">Especialidad:</label>
+                            <input type="text" id="teacherEspecialidad" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherFechaIngreso">Fecha de Ingreso:</label>
+                            <input type="date" id="teacherFechaIngreso" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherAreaTrabajo">Área de Trabajo:</label>
+                            <select id="teacherAreaTrabajo" required>
+                                <option value="">Seleccionar</option>
+                                <option value="preescolar">Preescolar</option>
+                                <option value="primaria">Primaria</option>
+                                <option value="secundaria">Secundaria</option>
+                                <option value="media-tecnica">Media Técnica</option>
+                                <option value="ambas">Todas las Áreas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="teacherCargo">Cargo:</label>
+                            <select id="teacherCargo" required>
+                                <option value="">Seleccionar</option>
+                                <option value="docente">Docente de Aula</option>
+                                <option value="especialista">Docente Especialista</option>
+                                <option value="coordinador">Coordinador</option>
+                                <option value="directivo">Personal Directivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="teacherDireccion">Dirección:</label>
+                            <textarea id="teacherDireccion" rows="3" required></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="teacherTelefono">Teléfono:</label>
+                            <input type="tel" id="teacherTelefono" placeholder="0412-1234567" pattern="[0-9]{4}-[0-9]{7}">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="teacherCancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="teacherSaveBtn">Guardar</button>
+            </div>
+        </div>
+    </div>
+    <!-- Modal para agregar/editar MATERIA -->
+    <div id="subjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="subjectModalTitle">Agregar Materia</h3>
+                <span class="close-subject">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="subjectForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subjectCodigo">Código:</label>
+                            <input type="text" id="subjectCodigo" placeholder="Ej: MAT-10" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subjectNombre">Nombre:</label>
+                            <input type="text" id="subjectNombre" placeholder="Ej: Matemáticas" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subjectGrado">Grado:</label>
+                            <select id="subjectGrado" required>
+                                <option value="">Seleccionar Grado</option>
+                                <option value="1ro">1er Año</option>
+                                <option value="2do">2do Año</option>
+                                <option value="3ro">3er Año</option>
+                                <option value="4to">4to Año</option>
+                                <option value="5to">5to Año</option>
+                                <option value="6to">6to Año</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="subjectDocente">Docente:</label>
+                            <select id="subjectDocente">
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subjectHoras">Horas Semanales:</label>
+                            <input type="number" id="subjectHoras" min="1" max="10" placeholder="Ej: 5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subjectEstado">Estado:</label>
+                            <select id="subjectEstado" required>
+                                <option value="activa">Activa</option>
+                                <option value="inactiva">Inactiva</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="subjectDescripcion">Descripción (Opcional):</label>
+                            <textarea id="subjectDescripcion" rows="3" placeholder="Descripción de la materia..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="subjectCancelBtn">Cancelar</button>
+                <button class="btn btn-primary" id="subjectSaveBtn">Guardar</button>
+            </div>
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>

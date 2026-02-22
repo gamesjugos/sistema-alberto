@@ -1,0 +1,512 @@
+﻿
+  admin.js:721:        console.log('Grades section:', gradesSection);
+  admin.js:722:        const gradesNavLink = document.querySelector('.nav-link[href="#notas"]');
+  admin.js:723:        console.log('Grades nav link:', gradesNavLink);
+  admin.js:724:    }
+  admin.js:725:    
+  admin.js:726:     async loadSectionData(sectionId) {
+  admin.js:727:        Logger.debug(`Cargando datos para sección: ${sectionId}`);
+  admin.js:728:        
+  admin.js:729:        switch(sectionId) {
+  admin.js:730:            case 'dashboard':
+  admin.js:731:                await this.loadDashboardStats();
+  admin.js:732:                break;
+  admin.js:733:            case 'estudiantes':
+  admin.js:734:                await this.loadStudents();
+  admin.js:735:                break;
+  admin.js:736:            case 'docentes':
+  admin.js:737:                await this.loadTeachers();
+  admin.js:738:                break;
+  admin.js:739:            case 'materias':
+  admin.js:740:                Logger.debug('Sección de materias activada, cargando materias...');
+> admin.js:741:                await this.loadSubjects();
+  admin.js:742:                break;
+  admin.js:743:            case 'horarios':
+  admin.js:744:                await this.loadTeachersForSelect('teacherSelect');
+  admin.js:745:                break;
+  admin.js:746:            case 'notas':
+  admin.js:747:                // No need to load subjects here, they are loaded on grade selection
+  admin.js:748:                break;
+  admin.js:749:        }
+  admin.js:750:    }
+  admin.js:751:
+> admin.js:752:    async loadSubjectsForGrade() {
+  admin.js:753:        Logger.debug('Cargando materias para el grado seleccionado');
+  admin.js:754:        
+  admin.js:755:        const nivel = document.getElementById('notasNivel').value;
+  admin.js:756:        const grado = document.getElementById('notasGrado').value;
+  admin.js:757:        const subjectSelect = document.getElementById('notasMateria');
+  admin.js:758:        
+  admin.js:759:        if (!nivel || !grado || !subjectSelect) {
+  admin.js:760:            subjectSelect.innerHTML = '<option value="">Primero seleccione grado</option>';
+  admin.js:761:            return;
+  admin.js:762:        }
+  admin.js:763:
+  admin.js:764:        try {
+  admin.js:765:            const params = new URLSearchParams({
+  admin.js:766:                nivel,
+  admin.js:767:                grado
+  admin.js:768:            });
+  admin.js:769:            
+  admin.js:770:            const response = await fetch(`/api/admin/subjects?${params}`);
+  admin.js:771:            const data = await response.json();
+  admin.js:772:            
+  admin.js:1293:    }
+  admin.js:1294:    
+  admin.js:1295:    setupModalOpenButtons() {
+  admin.js:1296:        document.getElementById('addStudentBtn')?.addEventListener('click', () => {
+  admin.js:1297:            this.openModal('student', 'Agregar Estudiante');
+  admin.js:1298:        });
+  admin.js:1299:        
+  admin.js:1300:        document.getElementById('addTeacherBtn')?.addEventListener('click', () => {
+  admin.js:1301:            this.openModal('teacher', 'Agregar Docente');
+  admin.js:1302:        });
+  admin.js:1303:        
+  admin.js:1304:
+  admin.js:1305:
+  admin.js:1306:        document.getElementById('addSubjectBtn')?.addEventListener('click', async () => {
+  admin.js:1307:            this.currentSubjectEditIndex = null; // Resetear para nueva materia
+  admin.js:1308:            await this.loadTeachersForSelect('subjectDocente');
+  admin.js:1309:            this.openModal('subject', 'Agregar Materia');
+  admin.js:1310:        });
+  admin.js:1311:
+  admin.js:1312:        // Botón de descarga PDF
+> admin.js:1313:        document.getElementById('downloadSubjectsPDFBtn')?.addEventListener('click', () => {
+> admin.js:1314:            this.downloadSubjectsPDF();
+  admin.js:1315:        });
+  admin.js:1316:    }
+  admin.js:1317:    
+  admin.js:1318:    setupFormSubmissions() {
+  admin.js:1319:        // Guardar estudiante
+  admin.js:1320:        document.getElementById('saveBtn')?.addEventListener('click', () => this.saveStudent());
+  admin.js:1321:        
+  admin.js:1322:        // Guardar docente
+  admin.js:1323:        document.getElementById('teacherSaveBtn')?.addEventListener('click', () => this.saveTeacher());
+  admin.js:1324:        
+  admin.js:1325:        // Guardar materia
+  admin.js:1326:        document.getElementById('saveSubjectBtn')?.addEventListener('click', () => this.saveSubject());
+  admin.js:1327:        
+  admin.js:1328:        // Cancelar materia
+  admin.js:1329:        document.getElementById('cancelSubjectBtn')?.addEventListener('click', () => 
+this.closeAllModals());
+  admin.js:1330:    }
+  admin.js:1331:    
+  admin.js:1332:    setupSearchAndFilters() {
+  admin.js:1333:        // Búsqueda de estudiantes
+  admin.js:1334:        this.setupDebouncedSearch('searchStudent', 'estudiantes');
+  admin.js:1520:                this.handleDeleteAction(itemId, row, tableId);
+  admin.js:1521:            } else if (actionBtn.classList.contains('save')) {
+  admin.js:1522:                this.handleSaveGrades(row);
+  admin.js:1523:            } else if (actionBtn.classList.contains('view-students')) {
+  admin.js:1524:                this.showTeacherStudents(itemId, row);
+  admin.js:1525:            }
+  admin.js:1526:        });
+  admin.js:1527:    }
+  admin.js:1528:    
+  admin.js:1529:    // ========== FUNCIONALIDADES PRINCIPALES ==========
+  admin.js:1530:    
+  admin.js:1531:    async loadInitialData() {
+  admin.js:1532:        try {
+  admin.js:1533:            // Cargar estadísticas del dashboard
+  admin.js:1534:            await this.loadDashboardStats();
+  admin.js:1535:            
+  admin.js:1536:            // Cargar datos iniciales en paralelo
+  admin.js:1537:            await Promise.all([
+  admin.js:1538:                this.loadStudents(),
+  admin.js:1539:                this.loadTeachers(),
+> admin.js:1540:                this.loadSubjects()
+  admin.js:1541:            ]);
+  admin.js:1542:            
+  admin.js:1543:            this.notifications.show('Datos cargados correctamente', 'success');
+  admin.js:1544:            
+  admin.js:1545:        } catch (error) {
+  admin.js:1546:            Logger.error('Error al cargar datos iniciales:', error);
+  admin.js:1547:            this.notifications.show('Error al cargar datos', 'warning');
+  admin.js:1548:            
+  admin.js:1549:            // No cargar datos hardcodeados, mostrar tablas vacías
+  admin.js:1550:            const emptyData = [];
+  admin.js:1551:            this.displayStudents(emptyData);
+  admin.js:1552:            this.displayTeachers(emptyData);
+> admin.js:1553:            this.displaySubjects(emptyData);
+  admin.js:1554:            this.cache.set('students', emptyData);
+  admin.js:1555:            this.cache.set('teachers', emptyData);
+  admin.js:1556:            this.cache.set('subjects', emptyData);
+  admin.js:1557:        }
+  admin.js:1558:    }
+  admin.js:1559:    
+  admin.js:1560:    async loadDashboardStats() {
+  admin.js:1561:        try {
+  admin.js:1562:            const response = await fetch('/api/admin/dashboard');
+  admin.js:1563:            if (response.ok) {
+  admin.js:1564:                const stats = await response.json();
+  admin.js:1565:                this.cache.set('dashboard_stats', stats);
+  admin.js:1566:                this.updateDashboardStats(stats);
+  admin.js:1567:            } else {
+  admin.js:1568:                throw new Error('Error en la respuesta del servidor');
+  admin.js:1569:            }
+  admin.js:1570:        } catch (error) {
+  admin.js:1571:            Logger.error('Error al cargar estadísticas:', error);
+  admin.js:1572:            // Usar valores por defecto
+  admin.js:1573:            this.updateDashboardStats({
+  admin.js:1958:                        font-size: 16px;
+  admin.js:1959:                    ">
+  admin.js:1960:                        <i class="fas fa-edit"></i>
+  admin.js:1961:                    </button>
+  admin.js:1962:                    <button class="btn-action delete" title="Eliminar" data-action="delete" style="
+  admin.js:1963:                        background: none;
+  admin.js:1964:                        border: none;
+  admin.js:1965:                        color: #f44336;
+  admin.js:1966:                        cursor: pointer;
+  admin.js:1967:                        padding: 5px;
+  admin.js:1968:                        margin: 0 2px;
+  admin.js:1969:                        font-size: 16px;
+  admin.js:1970:                    ">
+  admin.js:1971:                        <i class="fas fa-trash"></i>
+  admin.js:1972:                    </button>
+  admin.js:1973:                </td>
+  admin.js:1974:            </tr>
+  admin.js:1975:        `).join('');
+  admin.js:1976:    }
+  admin.js:1977:    
+> admin.js:1978:    async loadSubjects() {
+  admin.js:1979:        const tableBody = document.getElementById('subjectsTableBody');
+> admin.js:1980:        console.log('loadSubjects called, tableBody:', tableBody);
+  admin.js:1981:        if (!tableBody) return;
+  admin.js:1982:
+  admin.js:1983:        // Limpiar cache para forzar recarga desde la API
+  admin.js:1984:        this.cache.clear('subjects');
+  admin.js:1985:
+  admin.js:1986:        this.loadingManager.show(tableBody, 'Cargando materias...');
+  admin.js:1987:        
+  admin.js:1988:        try {
+  admin.js:1989:            // Cargar desde la API del backend
+  admin.js:1990:            const response = await fetch('/api/admin/subjects');
+  admin.js:1991:            console.log('API response:', response);
+  admin.js:1992:            
+  admin.js:1993:            let subjects = [];
+  admin.js:1994:            
+  admin.js:1995:            if (response.ok) {
+  admin.js:1996:                const data = await response.json();
+  admin.js:1997:                console.log('API data received:', data);
+  admin.js:1998:                // Mapear los datos del backend al formato esperado por el frontend
+  admin.js:1999:                subjects = data.map(subject => ({
+  admin.js:2000:                    id: subject.id,
+  admin.js:2001:                    codigo: subject.code || subject.codigo || '',
+  admin.js:2002:                    nombre: subject.name || subject.nombre || '',
+  admin.js:2003:                    grado: subject.grade || subject.grado || '',
+  admin.js:2004:                    docente_id: subject.teacher_id || subject.docente_id || '',
+  admin.js:2005:                    docente_nombre: subject.docente_nombre || 'Sin asignar',
+  admin.js:2006:                    horas_semanales: subject.weekly_hours || subject.horas_semanales || 0,
+  admin.js:2007:                    estado: subject.is_active !== false ? 'activa' : 'inactiva',
+  admin.js:2008:                    descripcion: subject.description || subject.descripcion || ''
+  admin.js:2009:                }));
+  admin.js:2010:                console.log('Materias mapeadas:', subjects);
+  admin.js:2011:            } else {
+  admin.js:2012:                // Si la API falla, mostrar tabla vacía
+  admin.js:2013:                Logger.warn('API no disponible, mostrar tabla vacía');
+  admin.js:2014:                subjects = [];
+  admin.js:2015:            }
+  admin.js:2016:            
+> admin.js:2017:            console.log('Calling displaySubjects with:', subjects);
+> admin.js:2018:            this.displaySubjects(subjects);
+  admin.js:2019:            this.cache.set('subjects', subjects);
+  admin.js:2020:            console.log('Materias guardadas en cache:', this.cache.get('subjects'));
+  admin.js:2021:            
+  admin.js:2022:        } catch (error) {
+> admin.js:2023:            console.error('Error en loadSubjects:', error);
+  admin.js:2024:            Logger.error('Error al cargar materias:', error);
+  admin.js:2025:            this.notifications.show('Error al cargar materias', 'warning');
+  admin.js:2026:            
+  admin.js:2027:            // Fallback a tabla vacía
+  admin.js:2028:            const fallbackSubjects = [];
+> admin.js:2029:            this.displaySubjects(fallbackSubjects);
+  admin.js:2030:            this.cache.set('subjects', fallbackSubjects);
+  admin.js:2031:        } finally {
+  admin.js:2032:            this.loadingManager.hide(tableBody);
+  admin.js:2033:        }
+  admin.js:2034:    }
+  admin.js:2035:
+  admin.js:2036:    // Función para descargar PDF de materias
+> admin.js:2037:    async downloadSubjectsPDF() {
+  admin.js:2038:        const gradeFilter = document.getElementById('gradeFilter').value;
+  admin.js:2039:        
+  admin.js:2040:        if (!gradeFilter) {
+  admin.js:2041:            this.notifications.show('Por favor seleccione un grado para generar el PDF', 'warning');
+  admin.js:2042:            return;
+  admin.js:2043:        }
+  admin.js:2044:
+  admin.js:2045:        try {
+  admin.js:2046:            this.notifications.show('Generando PDF...', 'info');
+  admin.js:2047:            
+  admin.js:2048:            // Normalizar el grado para la API (remover "-año" si existe)
+  admin.js:2049:            let normalizedGrade = gradeFilter;
+  admin.js:2050:            if (normalizedGrade.includes('-año')) {
+  admin.js:2051:                normalizedGrade = normalizedGrade.split('-')[0];
+  admin.js:2052:            }
+  admin.js:2053:            
+  admin.js:2054:            const response = await 
+fetch(`/api/admin/subjects/pdf?grade=${encodeURIComponent(normalizedGrade)}&level=secundaria`);
+  admin.js:2055:            
+  admin.js:2056:            if (!response.ok) {
+  admin.js:2057:                throw new Error(`Error al generar PDF: ${response.status}`);
+  admin.js:2061:            const blob = await response.blob();
+  admin.js:2062:            const url = window.URL.createObjectURL(blob);
+  admin.js:2063:            
+  admin.js:2064:            // Crear enlace de descarga
+  admin.js:2065:            const a = document.createElement('a');
+  admin.js:2066:            a.href = url;
+  admin.js:2067:            a.download = `materias_${gradeFilter}_${new Date().toISOString().split('T')[0]}.pdf`;
+  admin.js:2068:            a.click();
+  admin.js:2069:            
+  admin.js:2070:            // Liberar recursos
+  admin.js:2071:            window.URL.revokeObjectURL(url);
+  admin.js:2072:            
+  admin.js:2073:            this.notifications.show('PDF descargado correctamente', 'success');
+  admin.js:2074:            
+  admin.js:2075:        } catch (error) {
+  admin.js:2076:            Logger.error('Error al descargar PDF:', error);
+  admin.js:2077:            this.notifications.show('Error al generar el PDF', 'error');
+  admin.js:2078:        }
+  admin.js:2079:    }
+  admin.js:2080:    
+> admin.js:2081:    displaySubjects(subjects) {
+  admin.js:2082:        const tableBody = document.getElementById('subjectsTableBody');
+  admin.js:2083:        if (!tableBody) return;
+  admin.js:2084:        
+  admin.js:2085:        if (!subjects || subjects.length === 0) {
+  admin.js:2086:            tableBody.innerHTML = `
+  admin.js:2087:                <tr>
+  admin.js:2088:                    <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+  admin.js:2089:                        <i class="fas fa-book" style="font-size: 48px; margin-bottom: 10px; display: 
+block;"></i>
+  admin.js:2090:                        No hay materias registradas
+  admin.js:2091:                    </td>
+  admin.js:2092:                </tr>
+  admin.js:2093:            `;
+  admin.js:2094:            return;
+  admin.js:2095:        }
+  admin.js:2096:        
+  admin.js:2097:        tableBody.innerHTML = subjects.map(subject => `
+  admin.js:2098:            <tr data-id="${subject.id}">
+  admin.js:2099:                <td>${this.escapeHtml(subject.codigo)}</td>
+  admin.js:2100:                <td>${this.escapeHtml(subject.nombre)}</td>
+  admin.js:2101:                <td>${subject.grado}</td>
+  admin.js:2444:                Logger.debug('Materia guardada en BD:', result);
+  admin.js:2445:            } else {
+  admin.js:2446:                Logger.warn('No se pudo guardar en BD, guardando localmente');
+  admin.js:2447:            }
+  admin.js:2448:            
+  admin.js:2449:            // Obtener materias actuales del cache
+  admin.js:2450:            let subjects = this.cache.get('subjects') || [];
+  admin.js:2451:            
+  admin.js:2452:            if (this.currentSubjectEditIndex) {
+  admin.js:2453:                // Editar materia existente
+  admin.js:2454:                const index = subjects.findIndex(s => s.id == this.currentSubjectEditIndex);
+  admin.js:2455:                if (index !== -1) {
+  admin.js:2456:                    subjects[index] = { ...subjects[index], ...subjectData };
+  admin.js:2457:                }
+  admin.js:2458:            } else {
+  admin.js:2459:                // Agregar nueva materia
+  admin.js:2460:                subjects.push(subjectData);
+  admin.js:2461:            }
+  admin.js:2462:            
+  admin.js:2463:            // Recargar materias desde la API para asegurar sincronización
+> admin.js:2464:            await this.loadSubjects();
+  admin.js:2465:            
+  admin.js:2466:            this.notifications.show('Materia guardada correctamente', 'success');
+  admin.js:2467:            this.closeAllModals();
+  admin.js:2468:
+  admin.js:2469:            // Actualizar estadísticas del dashboard
+  admin.js:2470:            this.loadDashboardStats();
+  admin.js:2471:            
+  admin.js:2472:            // Resetear índice de edición
+  admin.js:2473:            this.currentSubjectEditIndex = null;
+  admin.js:2474:            
+  admin.js:2475:        } catch (error) {
+  admin.js:2476:            Logger.error('Error al guardar materia:', error);
+  admin.js:2477:            this.notifications.show('Error al guardar materia', 'error');
+  admin.js:2478:        } finally {
+  admin.js:2479:            saveBtn.textContent = originalText;
+  admin.js:2480:            saveBtn.disabled = false;
+  admin.js:2481:        }
+  admin.js:2482:    }
+  admin.js:2483:
+  admin.js:2484:    async loadTeachersForSelect(selectId) {
+  admin.js:2544:        
+  admin.js:2545:        if (!tableBody) return;
+  admin.js:2546:        
+  admin.js:2547:        // Filtrar por término de búsqueda
+  admin.js:2548:        if (searchTerm.trim() !== '') {
+  admin.js:2549:            const term = searchTerm.toLowerCase().trim();
+  admin.js:2550:            allItems = allItems.filter(item => {
+  admin.js:2551:                // Buscar en todas las propiedades del objeto
+  admin.js:2552:                return Object.values(item).some(value => 
+  admin.js:2553:                    value && value.toString().toLowerCase().includes(term)
+  admin.js:2554:                );
+  admin.js:2555:            });
+  admin.js:2556:        }
+  admin.js:2557:        
+  admin.js:2558:        // Mostrar resultados filtrados
+  admin.js:2559:        if (sectionId === 'estudiantes') {
+  admin.js:2560:            this.displayStudents(allItems);
+  admin.js:2561:        } else if (sectionId === 'docentes') {
+  admin.js:2562:            this.displayTeachers(allItems);
+  admin.js:2563:        } else if (sectionId === 'materias') {
+> admin.js:2564:            this.displaySubjects(allItems);
+  admin.js:2565:        }
+  admin.js:2566:    }
+  admin.js:2567:    
+  admin.js:2568:    async filterTableByGrade(grade) {
+  admin.js:2569:        const tableBody = document.getElementById('subjectsTableBody');
+  admin.js:2570:        if (!tableBody) return;
+  admin.js:2571:        
+  admin.js:2572:        this.loadingManager.show(tableBody, 'Filtrando materias...');
+  admin.js:2573:        
+  admin.js:2574:        try {
+  admin.js:2575:            // Construir la URL con parámetros de filtro
+  admin.js:2576:            let url = '/api/admin/subjects';
+  admin.js:2577:            if (grade) {
+  admin.js:2578:                // Normalizar el grado para la API (ej: "1er-año" -> "1er")
+  admin.js:2579:                const normalizedGrade = grade.replace('-año', '');
+  admin.js:2580:                url = `/api/admin/subjects?grade=${normalizedGrade}`;
+  admin.js:2581:            }
+  admin.js:2582:            
+  admin.js:2583:            // Cargar materias filtradas desde la API
+  admin.js:2584:            const response = await fetch(url);
+  admin.js:2589:                const data = await response.json();
+  admin.js:2590:                subjects = data.map(subject => ({
+  admin.js:2591:                    id: subject.id,
+  admin.js:2592:                    codigo: subject.code || subject.codigo || '',
+  admin.js:2593:                    nombre: subject.name || subject.nombre || '',
+  admin.js:2594:                    grado: subject.grade || subject.grado || '',
+  admin.js:2595:                    docente_id: subject.teacher_id || subject.docente_id || '',
+  admin.js:2596:                    docente_nombre: subject.docente_nombre || 'Sin asignar',
+  admin.js:2597:                    horas_semanales: subject.weekly_hours || subject.horas_semanales || 0,
+  admin.js:2598:                    estado: subject.is_active !== false ? 'activa' : 'inactiva',
+  admin.js:2599:                    descripcion: subject.description || subject.descripcion || ''
+  admin.js:2600:                }));
+  admin.js:2601:                
+  admin.js:2602:                console.log('Materias cargadas para filtrado:', subjects);
+  admin.js:2603:                console.log('Grado a filtrar:', grade);
+  admin.js:2604:            }
+  admin.js:2605:            
+  admin.js:2606:            console.log('Materias filtradas:', subjects);
+  admin.js:2607:            
+  admin.js:2608:            // Mostrar las materias filtradas
+> admin.js:2609:            this.displaySubjects(subjects);
+  admin.js:2610:            
+  admin.js:2611:            // Guardar en cache para futuros usos
+  admin.js:2612:            this.cache.set('subjects', subjects);
+  admin.js:2613:            
+  admin.js:2614:        } catch (error) {
+  admin.js:2615:            Logger.error('Error al filtrar materias:', error);
+  admin.js:2616:            this.notifications.show('Error al filtrar materias', 'warning');
+  admin.js:2617:            
+  admin.js:2618:            // Fallback a tabla vacía
+> admin.js:2619:            this.displaySubjects([]);
+  admin.js:2620:        } finally {
+  admin.js:2621:            this.loadingManager.hide(tableBody);
+  admin.js:2622:        }
+  admin.js:2623:    }
+  admin.js:2624:    
+  admin.js:2625:    showNoResultsMessage(table, show, message) {
+  admin.js:2626:        let messageRow = table.querySelector('.no-results-message');
+  admin.js:2627:        
+  admin.js:2628:        if (show && !messageRow) {
+  admin.js:2629:            messageRow = document.createElement('tr');
+  admin.js:2630:            messageRow.className = 'no-results-message';
+  admin.js:2631:            messageRow.innerHTML = `
+  admin.js:2632:                <td colspan="100" style="text-align: center; padding: 40px; color: #666;">
+  admin.js:2633:                    <i class="fas fa-search" style="font-size: 48px; margin-bottom: 10px; display: 
+block;"></i>
+  admin.js:2634:                    ${message}
+  admin.js:2635:                </td>
+  admin.js:2636:            `;
+  admin.js:2637:            table.appendChild(messageRow);
+  admin.js:2638:        } else if (!show && messageRow) {
+  admin.js:2639:            messageRow.remove();
+  admin.js:2961:                method: 'DELETE',
+  admin.js:2962:                headers: {
+  admin.js:2963:                    'Content-Type': 'application/json'
+  admin.js:2964:                },
+  admin.js:2965:                body: JSON.stringify({ id: itemId })
+  admin.js:2966:            });
+  admin.js:2967:            
+  admin.js:2968:            if (response.ok) {
+  admin.js:2969:                row.remove();
+  admin.js:2970:                this.notifications.show(`"${itemName}" ha sido eliminado`, 'success');
+  admin.js:2971:
+  admin.js:2972:                // Limpiar cache correspondiente y recargar datos
+  admin.js:2973:                if (tableId?.includes('student')) {
+  admin.js:2974:                    this.cache.clear('students');
+  admin.js:2975:                    await this.loadStudents();
+  admin.js:2976:                } else if (tableId?.includes('teacher')) {
+  admin.js:2977:                    this.cache.clear('teachers');
+  admin.js:2978:                    await this.loadTeachers();
+  admin.js:2979:                } else if (tableId?.includes('subject')) {
+  admin.js:2980:                    this.cache.clear('subjects');
+> admin.js:2981:                    await this.loadSubjects();
+  admin.js:2982:                }
+  admin.js:2983:
+  admin.js:2984:                // Actualizar estadísticas del dashboard
+  admin.js:2985:                this.loadDashboardStats();
+  admin.js:2986:            } else {
+  admin.js:2987:                throw new Error('Error al eliminar el registro');
+  admin.js:2988:            }
+  admin.js:2989:            
+  admin.js:2990:        } catch (error) {
+  admin.js:2991:            Logger.error('Error al eliminar:', error);
+  admin.js:2992:            this.notifications.show('Error al eliminar el registro', 'error');
+  admin.js:2993:            
+  admin.js:2994:            if (deleteBtn) {
+  admin.js:2995:                deleteBtn.disabled = false;
+  admin.js:2996:                deleteBtn.innerHTML = '<i class="fas fa-trash"></i>';
+  admin.js:2997:            }
+  admin.js:2998:        }
+  admin.js:2999:    }
+  admin.js:3000:    
+  admin.js:3001:    handleSaveGrades(row) {
+  admin.js:3213:    
+  admin.js:3214:    setupGradesManagement() {
+  admin.js:3215:        const loadBtn = document.getElementById('loadStudentsForGrades');
+  admin.js:3216:        if (loadBtn) {
+  admin.js:3217:            loadBtn.addEventListener('click', () => this.loadStudentsForGrades());
+  admin.js:3218:        }
+  admin.js:3219:
+  admin.js:3220:        const saveAllBtn = document.getElementById('saveAllGradesBtn');
+  admin.js:3221:        if (saveAllBtn) {
+  admin.js:3222:            saveAllBtn.addEventListener('click', () => this.saveAllGrades());
+  admin.js:3223:        }
+  admin.js:3224:
+  admin.js:3225:        const nivelSelect = document.getElementById('notasNivel');
+  admin.js:3226:        if (nivelSelect) {
+  admin.js:3227:            nivelSelect.addEventListener('change', () => this.actualizarGradosNotas());
+  admin.js:3228:            // No set default value
+  admin.js:3229:        }
+  admin.js:3230:
+  admin.js:3231:        const gradoSelect = document.getElementById('notasGrado');
+  admin.js:3232:        if (gradoSelect) {
+> admin.js:3233:            gradoSelect.addEventListener('change', () => this.loadSubjectsForGrade());
+  admin.js:3234:        }
+  admin.js:3235:
+  admin.js:3236:        // Event delegation for save buttons
+  admin.js:3237:        document.addEventListener('click', (e) => {
+  admin.js:3238:            if (e.target.classList.contains('save-grade-btn') || e.target.closest('.save-grade-btn')) {
+  admin.js:3239:                const btn = e.target.classList.contains('save-grade-btn') ? e.target : 
+e.target.closest('.save-grade-btn');
+  admin.js:3240:                const studentId = btn.dataset.student;
+  admin.js:3241:                const materiaId = btn.dataset.materia;
+  admin.js:3242:                this.saveStudentGrades(btn);
+  admin.js:3243:            }
+  admin.js:3244:        });
+  admin.js:3245:
+  admin.js:3246:        // Event delegation for grade inputs to calculate final grade
+  admin.js:3247:        document.addEventListener('input', (e) => {
+  admin.js:3248:            if (e.target.classList.contains('grade-input')) {
+  admin.js:3249:                this.updatePromedio(e.target);
+  admin.js:3250:            }
+  admin.js:3251:        });
+  admin.js:3252:    }
+  admin.js:3253:    
+
+

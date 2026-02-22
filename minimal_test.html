@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Mínimo de Filtrado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .filter-section {
+            margin-bottom: 10px;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Mínimo de Filtrado</h1>
+    
+    <div class="filter-section">
+        <button id="btn-todos">Todos los grados</button>
+        <button id="btn-1er">1er Año</button>
+        <button id="btn-2do">2do Año</button>
+        <button id="btn-3er">3er Año</button>
+        <button id="btn-4to">4to Año</button>
+        <button id="btn-5to">5to Año</button>
+    </div>
+    
+    <div id="resultado">
+        <table id="tabla">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Grado</th>
+                    <th>Nivel</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo_tabla">
+            </tbody>
+        </table>
+        <div id="conteo"></div>
+    </div>
+
+    <script>
+        async function testFilter(grado) {
+            try {
+                let url = '/api/admin/subjects';
+                if (grado) {
+                    url = `/api/admin/subjects?grade=${encodeURIComponent(grado)}`;
+                }
+                
+                console.log('URL:', url);
+                
+                const respuesta = await fetch(url);
+                const datos = await respuesta.json();
+                
+                console.log('Datos:', datos);
+                
+                const cuerpoTabla = document.getElementById('cuerpo_tabla');
+                cuerpoTabla.innerHTML = '';
+                
+                datos.forEach(materia => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${materia.id}</td>
+                        <td>${materia.name}</td>
+                        <td>${materia.grade}</td>
+                        <td>${materia.level}</td>
+                    `;
+                    cuerpoTabla.appendChild(fila);
+                });
+                
+                document.getElementById('conteo').textContent = `Total de materias: ${datos.length}`;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('cuerpo_tabla').innerHTML = `<tr><td colspan="4">Error: ${error.message}</td></tr>`;
+            }
+        }
+        
+        // Event listeners para los botones
+        document.getElementById('btn-todos').addEventListener('click', function() {
+            testFilter('');
+        });
+        document.getElementById('btn-1er').addEventListener('click', function() {
+            testFilter('1er-año');
+        });
+        document.getElementById('btn-2do').addEventListener('click', function() {
+            testFilter('2do-año');
+        });
+        document.getElementById('btn-3er').addEventListener('click', function() {
+            testFilter('3er-año');
+        });
+        document.getElementById('btn-4to').addEventListener('click', function() {
+            testFilter('4to-año');
+        });
+        document.getElementById('btn-5to').addEventListener('click', function() {
+            testFilter('5to-año');
+        });
+        
+        // Cargar datos iniciales
+        window.onload = function() {
+            testFilter('');
+        };
+    </script>
+</body>
+</html>

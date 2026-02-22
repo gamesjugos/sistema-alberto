@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Transición de Estudiantes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .container {
+            background-color: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #d4edda;
+            color: #155724;
+            border-radius: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Modulo de Transición de Estudiantes</h1>
+        
+        <div class="form-group">
+            <label for="currentGrade">Grado Actual:</label>
+            <select id="currentGrade">
+                <option value="">Seleccionar grado</option>
+                <option value="preescolar">Preescolar</option>
+                <option value="1ro">1er Año</option>
+                <option value="2do">2do Año</option>
+                <option value="3ro">3er Año</option>
+                <option value="4to">4to Año</option>
+                <option value="5to">5to Año</option>
+                <option value="basica">Básica</option>
+            </select>
+        </div>
+        
+        <button id="testBtn">Test Selección</button>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const select = document.getElementById('currentGrade');
+            const btn = document.getElementById('testBtn');
+            const result = document.getElementById('result');
+            
+            // Auto-select the "Básica" option for testing
+            select.value = 'basica';
+            result.textContent = '¡Opción "Básica" seleccionada automáticamente!';
+            result.style.display = 'block';
+            result.style.backgroundColor = '#d1ecf1';
+            result.style.color = '#0c5460';
+        
+        btn.addEventListener('click', () => {
+            const selectedValue = select.value;
+            const selectedText = select.options[select.selectedIndex].text;
+            
+            if (selectedValue) {
+                result.textContent = `Seleccionado: ${selectedText} (${selectedValue})`;
+                result.style.display = 'block';
+                
+                if (selectedValue === 'basica') {
+                    result.style.backgroundColor = '#fff3cd';
+                    result.style.color = '#856404';
+                    result.textContent = `¡Excelente! La opción "Básica" está funcionando correctamente. Valor: ${selectedValue}`;
+                }
+            } else {
+                result.textContent = 'Por favor, seleccione un grado';
+                result.style.display = 'block';
+                result.style.backgroundColor = '#f8d7da';
+                result.style.color = '#721c24';
+            }
+        });
+        
+        // Also test when selecting an option directly
+        select.addEventListener('change', () => {
+            if (select.value === 'basica') {
+                result.textContent = '¡Opción "Básica" seleccionada!';
+                result.style.display = 'block';
+                result.style.backgroundColor = '#d1ecf1';
+                result.style.color = '#0c5460';
+            }
+        });
+        
+        console.log('Test page loaded');
+        console.log('Options available:', Array.from(select.options).map(opt => ({text: opt.text, value: opt.value})));
+    </script>
+</body>
+</html>

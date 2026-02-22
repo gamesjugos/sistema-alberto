@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Test JS</title>
+</head>
+<body>
+    <h1>Test JavaScript Execution</h1>
+    <p id="result">Cargando...</p>
+
+    <script>
+        function testJS() {
+            console.log('JavaScript está ejecutándose');
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.textContent = 'JavaScript está funcionando correctamente';
+            resultDiv.style.color = 'green';
+            
+            // Test DOM manipulation
+            const newP = document.createElement('p');
+            newP.textContent = 'DOM manipulation test passed';
+            newP.style.color = 'blue';
+            document.body.appendChild(newP);
+        }
+        
+        // Ejecutar la prueba
+        document.addEventListener('DOMContentLoaded', testJS);
+    </script>
+</body>
+</html>

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Grades Interface</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f7fa;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        select, button {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            grid-column: span 5;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #gradesTableContainer {
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f7fa;
+        }
+        .status-approved {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .status-failed {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .grade-input {
+            width: 80px;
+            text-align: center;
+        }
+        .save-btn {
+            background-color: #27ae60;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .save-btn:hover {
+            background-color: #2ecc71;
+        }
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        .stat-label {
+            display: block;
+            color: #666;
+            font-size: 14px;
+        }
+        .stat-value {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestión de Notas - Test Interface</h1>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label for="notasNivel">Nivel:</label>
+                <select id="notasNivel">
+                    <option value="">Seleccionar nivel</option>
+                    <option value="secundaria">Secundaria</option>
+                    <option value="primaria">Primaria</option>
+                    <option value="preescolar">Preescolar</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="notasGrado">Grado:</label>
+                <select id="notasGrado">
+                    <option value="">Primero seleccione nivel</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="notasSeccion">Sección:</label>
+                <select id="notasSeccion">
+                    <option value="">Seleccionar sección</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="notasMateria">Materia:</label>
+                <select id="notasMateria">
+                    <option value="">Seleccionar materia</option>
+                    <option value="1">Matemáticas</option>
+                    <option value="2">Lenguaje</option>
+                    <option value="3">Ciencias</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="notasLapso">Lapso:</label>
+                <select id="notasLapso">
+                    <option value="">Seleccionar lapso</option>
+                    <option value="1">1er Lapso</option>
+                    <option value="2">2do Lapso</option>
+                    <option value="3">3er Lapso</option>
+                </select>
+            </div>
+            
+            <button id="loadGradesBtn">Cargar Notas</button>
+        </div>
+        
+        <div id="gradesTableContainer">
+            <h2>Notas del Curso</h2>
+            <table id="gradesTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Estudiante</th>
+                        <th>1er Lapso</th>
+                        <th>2do Lapso</th>
+                        <th>3er Lapso</th>
+                        <th>Promedio</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="gradesTableBody">
+                </tbody>
+            </table>
+            
+            <div class="grades-summary" id="gradesSummary">
+                <h3>Resumen</h3>
+                <div class="summary-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Total Estudiantes:</span>
+                        <span class="stat-value" id="totalStudentsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Promedio General:</span>
+                        <span class="stat-value" id="averageGrade">0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Aprobados:</span>
+                        <span class="stat-value" id="approvedCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Reprobados:</span>
+                        <span class="stat-value" id="failedCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated data
+        const mockStudents = [
+            { id: 1, nombre_completo: "Juan Pérez", cedula: "12345678", codigo: "001" },
+            { id: 2, nombre_completo: "María González", cedula: "87654321", codigo: "002" },
+            { id: 3, nombre_completo: "Carlos Rodríguez", cedula: "45678912", codigo: "003" },
+            { id: 4, nombre_completo: "Ana Martínez", cedula: "21456789", codigo: "004" },
+            { id: 5, nombre_completo: "Luis Sánchez", cedula: "78912345", codigo: "005" }
+        ];
+        
+        // Event listeners
+        document.getElementById('notasNivel').addEventListener('change', function() {
+            const nivel = this.value;
+            const gradoSelect = document.getElementById('notasGrado');
+            
+            if (nivel === 'secundaria') {
+                gradoSelect.innerHTML = `
+                    <option value="">Seleccionar grado</option>
+                    <option value="1er-año">1er Año</option>
+                    <option value="2do-año">2do Año</option>
+                    <option value="3er-año">3er Año</option>
+                `;
+            } else if (nivel === 'primaria') {
+                gradoSelect.innerHTML = `
+                    <option value="">Seleccionar grado</option>
+                    <option value="1ero">1ero</option>
+                    <option value="2do">2do</option>
+                    <option value="3ero">3ero</option>
+                `;
+            } else {
+                gradoSelect.innerHTML = `<option value="">Primero seleccione nivel</option>`;
+            }
+        });
+        
+        document.getElementById('loadGradesBtn').addEventListener('click', function() {
+            const nivel = document.getElementById('notasNivel').value;
+            const grado = document.getElementById('notasGrado').value;
+            const seccion = document.getElementById('notasSeccion').value;
+            const materia = document.getElementById('notasMateria').value;
+            const lapso = document.getElementById('notasLapso').value;
+            
+            if (!nivel || !grado || !seccion || !materia || !lapso) {
+                alert('Por favor, complete todos los filtros');
+                return;
+            }
+            
+            loadStudentsForGrades();
+        });
+        
+        function loadStudentsForGrades() {
+            const tbody = document.getElementById('gradesTableBody');
+            tbody.innerHTML = '';
+            
+            mockStudents.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <div class="student-info">
+                            <strong>${student.nombre_completo}</strong><br>
+                            <small>${student.cedula || student.codigo}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <input type="number" class="grade-input" 
+                               data-student="${student.id}" 
+                               data-materia="1" 
+                               data-lapso="1"
+                               min="0" max="20" step="0.1"
+                               value="${Math.floor(Math.random() * 11) + 9}">
+                    </td>
+                    <td>
+                        <input type="number" class="grade-input" 
+                               data-student="${student.id}" 
+                               data-materia="1" 
+                               data-lapso="2"
+                               min="0" max="20" step="0.1"
+                               value="${Math.floor(Math.random() * 11) + 9}">
+                    </td>
+                    <td>
+                        <input type="number" class="grade-input" 
+                               data-student="${student.id}" 
+                               data-materia="1" 
+                               data-lapso="3"
+                               min="0" max="20" step="0.1"
+                               value="${Math.floor(Math.random() * 11) + 9}">
+                    </td>
+                    <td class="promedio">15.0</td>
+                    <td><span class="status-approved">Aprobado</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary save-grade-btn" 
+                                data-student="${student.id}"
+                                data-materia="1">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+            
+            calculateGradeSummary();
+        }
+        
+        function calculateGradeSummary() {
+            const tbody = document.getElementById('gradesTableBody');
+            const rows = tbody.querySelectorAll('tr');
+            
+            let totalStudents = 0;
+            let totalGrades = 0;
+            let sumGrades = 0;
+            let approvedCount = 0;
+            let failedCount = 0;
+            
+            rows.forEach(row => {
+                totalStudents++;
+                
+                const inputs = row.querySelectorAll('.grade-input');
+                const grades = [];
+                
+                inputs.forEach(input => {
+                    const value = parseFloat(input.value);
+                    if (!isNaN(value) && value >= 0 && value <= 20) {
+                        grades.push({ grade_value: value });
+                        totalGrades++;
+                        sumGrades += value;
+                    }
+                });
+                
+                const promedio = sumGrades / totalGrades;
+                if (promedio >= 10) {
+                    approvedCount++;
+                } else {
+                    failedCount++;
+                }
+            });
+            
+            const averageGrade = totalGrades > 0 ? sumGrades / totalGrades : 0;
+            
+            document.getElementById('totalStudentsCount').textContent = totalStudents;
+            document.getElementById('averageGrade').textContent = averageGrade.toFixed(1);
+            document.getElementById('approvedCount').textContent = approvedCount;
+            document.getElementById('failedCount').textContent = failedCount;
+            
+            document.getElementById('gradesSummary').style.display = 'block';
+        }
+        
+        // Add event listeners for grade inputs
+        document.getElementById('gradesTableBody').addEventListener('input', function(e) {
+            if (e.target.classList.contains('grade-input')) {
+                calculateGradeSummary();
+            }
+        });
+        
+        // Add event listeners for save buttons
+        document.getElementById('gradesTableBody').addEventListener('click', function(e) {
+            if (e.target.closest('.save-grade-btn')) {
+                const button = e.target.closest('.save-grade-btn');
+                const studentId = button.dataset.student;
+                const materiaId = button.dataset.materia;
+                
+                saveStudentGrades(studentId, materiaId);
+            }
+        });
+        
+        function saveStudentGrades(studentId, materiaId) {
+            const inputs = document.querySelectorAll(`.grade-input[data-student="${studentId}"][data-materia="${materiaId}"]`);
+            
+            const grades = [];
+            inputs.forEach(input => {
+                const lapso = parseInt(input.dataset.lapso);
+                const value = parseFloat(input.value);
+                
+                if (!isNaN(value) && value >= 0 && value <= 20) {
+                    grades.push({
+                        student_id: parseInt(studentId),
+                        subject_id: parseInt(materiaId),
+                        lapso: lapso,
+                        grade_value: value
+                    });
+                }
+            });
+            
+            console.log('Saving grades:', grades);
+            
+            // Show success message
+            const button = document.querySelector(`.save-grade-btn[data-student="${studentId}"][data-materia="${materiaId}"]`);
+            if (button) {
+                button.innerHTML = '<i class="fas fa-check"></i> Guardado';
+                setTimeout(() => {
+                    button.innerHTML = '<i class="fas fa-save"></i> Guardar';
+                }, 2000);
+            }
+        }
+        
+        console.log('Test interface loaded');
+        
+        // Auto load grades on page load
+        setTimeout(() => {
+            document.getElementById('notasNivel').value = 'secundaria';
+            document.getElementById('notasNivel').dispatchEvent(new Event('change'));
+            
+            setTimeout(() => {
+                document.getElementById('notasGrado').value = '1er-año';
+                document.getElementById('notasSeccion').value = 'A';
+                document.getElementById('notasMateria').value = '1';
+                document.getElementById('notasLapso').value = '1';
+                
+                document.getElementById('loadGradesBtn').click();
+                console.log('Auto loaded grades');
+            }, 300);
+        }, 100);
+    </script>
+</body>
+</html>

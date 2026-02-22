@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Navigation</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .section { display: none; padding: 20px; border: 1px solid #ccc; margin: 20px 0; }
+        .section.active { display: block; }
+        .nav-link { display: block; padding: 10px; margin: 5px 0; background-color: #f0f0f0; text-decoration: none; color: #333; }
+        .nav-link.active { background-color: #ccc; }
+        button { margin: 5px; padding: 10px 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Test Navigation System</h1>
+        
+        <h2>Navigation Links:</h2>
+        <a href="#dashboard" class="nav-link active">Panel de control</a>
+        <a href="#estudiantes" class="nav-link">Gestión de Estudiantes</a>
+        <a href="#docentes" class="nav-link">Gestión de Personal</a>
+        <a href="#materias" class="nav-link">Gestión de Materias</a>
+        <a href="#notas" class="nav-link">Gestión de Notas</a>
+        
+        <h2>Sections:</h2>
+        <div id="dashboard" class="section active">
+            <h3>Panel de control</h3>
+            <p>This is the dashboard section.</p>
+        </div>
+        
+        <div id="estudiantes" class="section">
+            <h3>Gestión de Estudiantes</h3>
+            <p>This is the students management section.</p>
+        </div>
+        
+        <div id="docentes" class="section">
+            <h3>Gestión de Personal</h3>
+            <p>This is the teachers management section.</p>
+        </div>
+        
+        <div id="materias" class="section">
+            <h3>Gestión de Materias</h3>
+            <p>This is the subjects management section.</p>
+        </div>
+        
+        <div id="notas" class="section">
+            <h3>Gestión de Notas</h3>
+            <p>This is the grades management section.</p>
+        </div>
+        
+        <h2>Console Output:</h2>
+        <pre id="console"></pre>
+        
+        <button onclick="testNavigation()">Test Navigation</button>
+        <button onclick="testGradesSection()">Test Grades Section</button>
+    </div>
+
+    <script>
+        function log(message) {
+            const console = document.getElementById('console');
+            console.textContent += message + '\n';
+            console.scrollTop = console.scrollHeight;
+            console.log(message);
+        }
+        
+        function testNavigation() {
+            log('=== Testing Navigation System ===');
+            
+            // Get nav links and sections
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.section');
+            
+            log(`Number of navigation links: ${navLinks.length}`);
+            log(`Number of sections: ${sections.length}`);
+            
+            // Test each nav link
+            navLinks.forEach(link => {
+                log(`\nChecking nav link: ${link.textContent}`);
+                const targetId = link.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                
+                if (targetSection) {
+                    log(`✓ Target section #${targetId} found`);
+                } else {
+                    log(`✗ Target section #${targetId} NOT found`);
+                }
+            });
+            
+            log('\n=== Test completed ===');
+        }
+        
+        function testGradesSection() {
+            log('=== Testing Grades Section ===');
+            
+            const gradesLink = document.querySelector('.nav-link[href="#notas"]');
+            const gradesSection = document.getElementById('notas');
+            
+            log(`Grades nav link: ${gradesLink ? 'Found' : 'NOT found'}`);
+            log(`Grades section: ${gradesSection ? 'Found' : 'NOT found'}`);
+            
+            if (gradesLink && gradesSection) {
+                log('✓ Both grades link and section exist');
+                
+                // Try to activate grades section
+                document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+                
+                gradesLink.classList.add('active');
+                gradesSection.classList.add('active');
+                
+                log('✓ Grades section activated');
+            }
+            
+            log('\n=== Test completed ===');
+        }
+        
+        // Set up nav link click handlers
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                log(`Nav link clicked: ${link.textContent}`);
+                
+                // Remove active class from all links and sections
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked link and corresponding section
+                link.classList.add('active');
+                const targetId = link.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                    log(`Section activated: #${targetId}`);
+                }
+            });
+        });
+        
+        log('Test page loaded');
+    </script>
+</body>
+</html>

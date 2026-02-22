@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Filtrado de Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .filter-controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .code {
+            font-family: monospace;
+            background-color: #f4f4f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Prueba de Filtrado de Materias</h1>
+        
+        <div class="filter-controls">
+            <select id="gradeFilter">
+                <option value="">Todos los grados</option>
+                <option value="1er">1er Año</option>
+                <option value="2do">2do Año</option>
+            </select>
+            <button id="loadBtn">Cargar Materias</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            Cargando materias...
+        </div>
+        
+        <div id="results">
+            <table id="subjectsTable">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Grado</th>
+                        <th>Horas Semanales</th>
+                    </tr>
+                </thead>
+                <tbody id="subjectsBody">
+                    <tr class="no-results">
+                        <td colspan="4">No hay materias para mostrar</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadSubjects() {
+            const loading = document.getElementById('loading');
+            const subjectsBody = document.getElementById('subjectsBody');
+            const gradeFilter = document.getElementById('gradeFilter').value;
+            
+            loading.style.display = 'block';
+            subjectsBody.innerHTML = '';
+            
+            try {
+                console.log('Intentando cargar materias...');
+                const response = await fetch('/api/admin/subjects');
+                console.log('Respuesta de la API:', response);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Datos cargados:', data);
+                    
+                    // Filtrar materias
+                    let filteredSubjects = data;
+                    if (gradeFilter) {
+                        filteredSubjects = data.filter(subject => subject.grade === gradeFilter);
+                    }
+                    console.log('Materias filtradas:', filteredSubjects);
+                    
+                    // Mostrar resultados
+                    if (filteredSubjects.length > 0) {
+                        subjectsBody.innerHTML = filteredSubjects.map(subject => `
+                            <tr>
+                                <td class="code">${subject.code}</td>
+                                <td>${subject.name}</td>
+                                <td>${subject.grade} Año</td>
+                                <td>${subject.weekly_hours}</td>
+                            </tr>
+                        `).join('');
+                    } else {
+                        subjectsBody.innerHTML = `
+                            <tr class="no-results">
+                                <td colspan="4">No hay materias para el ${gradeFilter} año</td>
+                            </tr>
+                        `;
+                    }
+                } else {
+                    subjectsBody.innerHTML = `
+                        <tr class="no-results">
+                            <td colspan="4">Error al cargar materias: ${response.status} ${response.statusText}</td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                subjectsBody.innerHTML = `
+                    <tr class="no-results">
+                        <td colspan="4">Error al cargar materias: ${error.message}</td>
+                    </tr>
+                `;
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('loadBtn').addEventListener('click', loadSubjects);
+        document.getElementById('gradeFilter').addEventListener('change', loadSubjects);
+        
+        // Cargar materias al cargar la página
+        window.addEventListener('load', loadSubjects);
+    </script>
+</body>
+</html>

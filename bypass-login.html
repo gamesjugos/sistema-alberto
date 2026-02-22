@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bypass Login</title>
+</head>
+<body>
+    <h1>Bypassing login...</h1>
+    <script>
+        // Set fake user data to bypass login
+        const fakeUser = {
+            id: 1,
+            username: 'admin',
+            email: 'admin@example.com',
+            first_name: 'Administrador',
+            last_name: 'Sistema',
+            user_type: 'admin',
+            is_active: true
+        };
+        
+        localStorage.setItem('currentUser', JSON.stringify(fakeUser));
+        localStorage.setItem('isAuthenticated', 'true');
+        
+        console.log('Login bypassed successfully');
+        
+        // Redirect to grades section after 1 second
+        setTimeout(() => {
+            window.location.href = 'admin.html#notas';
+        }, 1000);
+    </script>
+</body>
+</html>

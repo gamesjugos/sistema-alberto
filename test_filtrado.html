@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Filtrado</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+        .filter-section {
+            margin-bottom: 10px;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test de Filtrado</h1>
+    
+    <div class="filter-section">
+        <button onclick="window.testFilter('')">Todos los grados</button>
+        <button onclick="window.testFilter('1er-año')">1er Año</button>
+        <button onclick="window.testFilter('2do-año')">2do Año</button>
+        <button onclick="window.testFilter('3er-año')">3er Año</button>
+        <button onclick="window.testFilter('4to-año')">4to Año</button>
+        <button onclick="window.testFilter('5to-año')">5to Año</button>
+    </div>
+    
+    <div id="resultado">
+        <table id="tabla">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Grado</th>
+                    <th>Nivel</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpo_tabla">
+            </tbody>
+        </table>
+        <div id="conteo"></div>
+    </div>
+
+    <script>
+        // Función para probar el filtrado
+        window.testFilter = async function(grado) {
+            console.log('testFilter llamado con:', grado);
+            
+            try {
+                let url = '/api/admin/subjects';
+                if (grado) {
+                    url = `/api/admin/subjects?grade=${encodeURIComponent(grado)}`;
+                }
+                
+                console.log('URL:', url);
+                
+                const respuesta = await fetch(url);
+                const datos = await respuesta.json();
+                
+                console.log('Datos:', datos);
+                
+                const cuerpoTabla = document.getElementById('cuerpo_tabla');
+                cuerpoTabla.innerHTML = '';
+                
+                datos.forEach(materia => {
+                    const fila = document.createElement('tr');
+                    fila.innerHTML = `
+                        <td>${materia.id}</td>
+                        <td>${materia.name}</td>
+                        <td>${materia.grade}</td>
+                        <td>${materia.level}</td>
+                    `;
+                    cuerpoTabla.appendChild(fila);
+                });
+                
+                document.getElementById('conteo').textContent = `Total de materias: ${datos.length}`;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('cuerpo_tabla').innerHTML = `<tr><td colspan="4">Error: ${error.message}</td></tr>`;
+            }
+        }
+        
+        // Cargar datos iniciales
+        window.onload = function() {
+            console.log('Página cargada');
+            window.testFilter('');
+        };
+    </script>
+</body>
+</html>

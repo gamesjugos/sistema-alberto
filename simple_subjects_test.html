@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba Simple de Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-bottom: 20px;
+        }
+        select, button {
+            padding: 8px 12px;
+            margin-right: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prueba de Carga de Materias</h1>
+    
+    <div class="controls">
+        <button id="loadAllBtn">Cargar Todas las Materias</button>
+        <button id="load1erBtn">Cargar 1er Año</button>
+        <button id="load2doBtn">Cargar 2do Año</button>
+        <button id="load3erBtn">Cargar 3er Año</button>
+        <button id="load4toBtn">Cargar 4to Año</button>
+        <button id="load5toBtn">Cargar 5to Año</button>
+    </div>
+    
+    <div id="loading" class="loading" style="display: none;">
+        <p>Cargando materias...</p>
+    </div>
+    
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <table id="subjectsTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Grado</th>
+                <th>Docente</th>
+                <th>Horas Semanales</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="subjectsTableBody">
+        </tbody>
+    </table>
+
+    <script>
+        const API_BASE = '/api/admin/subjects';
+        
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('subjectsTable').style.display = 'none';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('subjectsTable').style.display = 'none';
+        }
+        
+        function displaySubjects(subjects) {
+            const tableBody = document.getElementById('subjectsTableBody');
+            const table = document.getElementById('subjectsTable');
+            
+            tableBody.innerHTML = '';
+            
+            if (subjects.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #666;">
+                            No hay materias registradas
+                        </td>
+                    </tr>
+                `;
+                table.style.display = 'table';
+                return;
+            }
+            
+            subjects.forEach(subject => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${subject.code || subject.codigo}</td>
+                    <td>${subject.name || subject.nombre}</td>
+                    <td>${subject.grade || subject.grado}</td>
+                    <td>${subject.docente_nombre || 'Sin asignar'}</td>
+                    <td>${subject.weekly_hours || subject.horas_semanales}</td>
+                    <td>${subject.is_active ? 'Activa' : 'Inactiva'}</td>
+                `;
+            });
+            
+            table.style.display = 'table';
+        }
+        
+        async function fetchSubjects(grade = null) {
+            showLoading();
+            
+            try {
+                let url = API_BASE;
+                if (grade) {
+                    url = `${API_BASE}?grade=${grade}`;
+                }
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.status} ${response.statusText}`);
+                }
+                
+                const subjects = await response.json();
+                console.log('Materias recibidas:', subjects);
+                
+                displaySubjects(subjects);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('loadAllBtn').addEventListener('click', () => fetchSubjects());
+        document.getElementById('load1erBtn').addEventListener('click', () => fetchSubjects('1er'));
+        document.getElementById('load2doBtn').addEventListener('click', () => fetchSubjects('2do'));
+        document.getElementById('load3erBtn').addEventListener('click', () => fetchSubjects('3er'));
+        document.getElementById('load4toBtn').addEventListener('click', () => fetchSubjects('4to'));
+        document.getElementById('load5toBtn').addEventListener('click', () => fetchSubjects('5to'));
+        
+        // Cargar todas las materias al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchSubjects();
+        });
+    </script>
+</body>
+</html>

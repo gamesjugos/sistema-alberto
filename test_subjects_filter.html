@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Filtrado de Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        select, button {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+        .stats {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        .debug-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .debug-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Prueba de Filtrado de Materias</h1>
+    
+    <div class="controls">
+        <select id="gradeFilter">
+            <option value="">Todos los grados</option>
+            <option value="1er-año">1er Año</option>
+            <option value="2do-año">2do Año</option>
+            <option value="3er-año">3er Año</option>
+            <option value="4to-año">4to Año</option>
+            <option value="5to-año">5to Año</option>
+        </select>
+        
+        <button id="loadBtn">Cargar Materias</button>
+        
+        <button id="resetBtn">Reiniciar</button>
+    </div>
+    
+    <div class="debug-section">
+        <h3>Debug API</h3>
+        <button id="testAllBtn">Testear todos los grados</button>
+        <div id="debugOutput"></div>
+    </div>
+    
+    <div class="stats" id="stats"></div>
+    
+    <div id="loading" class="loading" style="display: none;">
+        <p>Cargando materias...</p>
+    </div>
+    
+    <div id="error" class="error" style="display: none;"></div>
+    
+    <table id="subjectsTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Grado</th>
+                <th>Docente</th>
+                <th>Horas Semanales</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody id="subjectsTableBody">
+        </tbody>
+    </table>
+
+    <script>
+        const API_BASE = '/api/admin/subjects';
+        
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('subjectsTable').style.display = 'none';
+            document.getElementById('stats').textContent = '';
+        }
+        
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('subjectsTable').style.display = 'none';
+            document.getElementById('stats').textContent = '';
+        }
+        
+        function displaySubjects(subjects) {
+            const tableBody = document.getElementById('subjectsTableBody');
+            const table = document.getElementById('subjectsTable');
+            const statsDiv = document.getElementById('stats');
+            
+            tableBody.innerHTML = '';
+            
+            if (subjects.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 40px; color: #666;">
+                            No hay materias registradas
+                        </td>
+                    </tr>
+                `;
+                table.style.display = 'table';
+                statsDiv.textContent = `Total de materias encontradas: 0`;
+                return;
+            }
+            
+            subjects.forEach(subject => {
+                const row = tableBody.insertRow();
+                row.innerHTML = `
+                    <td>${subject.code || subject.codigo}</td>
+                    <td>${subject.name || subject.nombre}</td>
+                    <td>${subject.grade || subject.grado}</td>
+                    <td>${subject.docente_nombre || 'Sin asignar'}</td>
+                    <td>${subject.weekly_hours || subject.horas_semanales}</td>
+                    <td>${subject.is_active ? 'Activa' : 'Inactiva'}</td>
+                `;
+            });
+            
+            table.style.display = 'table';
+            statsDiv.textContent = `Total de materias encontradas: ${subjects.length}`;
+        }
+        
+        async function fetchSubjects(grade = null) {
+            showLoading();
+            
+            try {
+                let url = API_BASE;
+                if (grade) {
+                    // Normalizar el grado (eliminar "-año" para la API)
+                    const normalizedGrade = grade.replace('-año', '');
+                    url = `${API_BASE}?grade=${normalizedGrade}`;
+                }
+                
+                console.log('Fetching URL:', url);
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`Error: ${response.status} ${response.statusText}`);
+                }
+                
+                const subjects = await response.json();
+                console.log('Materias recibidas:', subjects);
+                
+                displaySubjects(subjects);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Test all grades
+        async function testAllGrades() {
+            const debugOutput = document.getElementById('debugOutput');
+            debugOutput.innerHTML = '<p>Testeando todos los grados...</p>';
+            
+            const grades = ['1er-año', '2do-año', '3er-año', '4to-año', '5to-año'];
+            
+            for (const grade of grades) {
+                try {
+                    const normalizedGrade = grade.replace('-año', '');
+                    const url = `${API_BASE}?grade=${normalizedGrade}`;
+                    
+                    const response = await fetch(url);
+                    const subjects = await response.json();
+                    
+                    debugOutput.innerHTML += `<p><strong>${grade}:</strong> ${subjects.length} materias</p>`;
+                    
+                    // Check if all subjects have the correct grade
+                    const invalidSubjects = subjects.filter(subject => 
+                        !subject.grade.toLowerCase().includes(normalizedGrade)
+                    );
+                    
+                    if (invalidSubjects.length > 0) {
+                        debugOutput.innerHTML += `<p style="color: red;">  ERROR: ${invalidSubjects.length} materias con grados incorrectos</p>`;
+                        invalidSubjects.forEach(subject => {
+                            debugOutput.innerHTML += `<p style="color: red;">    - ${subject.name} (${subject.grade})</p>`;
+                        });
+                    }
+                    
+                } catch (error) {
+                    debugOutput.innerHTML += `<p style="color: red;"><strong>${grade}:</strong> ${error.message}</p>`;
+                }
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('loadBtn').addEventListener('click', () => {
+            const gradeFilter = document.getElementById('gradeFilter').value;
+            fetchSubjects(gradeFilter);
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('gradeFilter').value = '';
+            fetchSubjects();
+        });
+        
+        document.getElementById('testAllBtn').addEventListener('click', testAllGrades);
+        
+        // Also allow pressing Enter in the select
+        document.getElementById('gradeFilter').addEventListener('change', () => {
+            fetchSubjects(document.getElementById('gradeFilter').value);
+        });
+        
+        // Cargar todas las materias al cargar la página
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchSubjects();
+        });
+    </script>
+</body>
+</html>

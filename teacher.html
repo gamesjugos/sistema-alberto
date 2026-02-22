@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Docente - Complejo Educativo Fray Lucas de Zaragoza</title>
+    <link rel="stylesheet" href="teacher.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <script>
+// Verificar autenticación antes de cargar la página
+    if (!localStorage.getItem('currentUser')) {
+        window.location.href = 'login.html';
+    }
+    </script>
+    <!-- Header -->
+    <header class="teacher-header">
+        <div class="header-container">
+            <div class="logo">
+                <img src="log.png" alt="Logo Instituto" width="60" height="60">
+                <div class="logo-text">
+                    <h1>Complejo Educativo Fray Lucas de Zaragoza</h1>
+                    
+                </div>
+            </div>
+            <div class="user-info">
+                <span id="teacherName">Prof. María Castillo</span>
+                <div class="user-actions">
+                    <button id="logoutBtn" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <ul class="nav-links">
+            <li>
+                <a href="#dashboard" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="#estudiantes" class="nav-link">
+                    <i class="fas fa-user-graduate"></i>
+                    <span>Mis Estudiantes</span>
+                </a>
+            </li>
+            <li>
+                <a href="#notas" class="nav-link">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Registro de Notas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#horario" class="nav-link">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Mi Horario</span>
+                </a>
+            </li>
+            <li>
+                <a href="#asistencia" class="nav-link">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Control de Asistencia</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="section-header">
+                <h2>Panel Docente</h2>
+                <p>Bienvenido, Prof. María Castillo - Resumen de sus actividades</p>
+            </div>
+            
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>45</h3>
+                        <p>Estudiantes a Cargo</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>3</h3>
+                        <p>Materias Asignadas</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>25</h3>
+                        <p>Horas Semanales</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>85%</h3>
+                        <p>Asistencia Promedio</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Acciones Rápidas</h3>
+                <div class="actions-grid">
+                    <div class="action-card" onclick="showSection('notas')">
+                        <i class="fas fa-edit"></i>
+                        <span>Registrar Notas</span>
+                    </div>
+                    <div class="action-card" onclick="showSection('asistencia')">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Tomar Asistencia</span>
+                    </div>
+                    <div class="action-card" onclick="showSection('estudiantes')">
+                        <i class="fas fa-users"></i>
+                        <span>Ver Estudiantes</span>
+                    </div>
+                    <div class="action-card" onclick="showSection('horario')">
+                        <i class="fas fa-calendar"></i>
+                        <span>Mi Horario</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mis Estudiantes -->
+        <section id="estudiantes" class="content-section">
+            <div class="section-header">
+                <h2>Mis Estudiantes</h2>
+                <p>Lista de estudiantes asignados a sus materias</p>
+            </div>
+            
+            <div class="filters">
+                <select id="materiaFilter">
+                    <option value="">Todas las materias</option>
+                    <option value="matematica">Matemáticas 3ro</option>
+                    <option value="fisica">Física 3ro</option>
+                </select>
+                <select id="gradoFilter">
+                    <option value="">Todos los grados</option>
+                    <option value="1ro">1er Año</option>
+                    <option value="2do">2do Año</option>
+                    <option value="3ro">3er Año</option>
+                    <option value="4to">4to Año</option>
+                    <option value="5to">5to Año</option>
+                </select>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Cédula</th>
+                            <th>Grado</th>
+                            <th>Sección</th>
+                            <th>Materia</th>
+                            <th>Promedio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Ana María Pérez</td>
+                            <td>28.123.456</td>
+                            <td>3ro</td>
+                            <td>A</td>
+                            <td>Matemáticas</td>
+                            <td>18.5</td>
+                        </tr>
+                        <tr>
+                            <td>Luis Carlos Rodríguez</td>
+                            <td>29.654.321</td>
+                            <td>3ro</td>
+                            <td>A</td>
+                            <td>Matemáticas</td>
+                            <td>17.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Registro de Notas -->
+        <section id="notas" class="content-section">
+            <div class="section-header">
+                <h2>Registro de Notas</h2>
+                <p>Asignar calificaciones a sus estudiantes</p>
+            </div>
+            
+            <div class="filters">
+                <select id="notasGrado">
+                    <option value="">Seleccionar Grado</option>
+                    <option value="1ro">1er Año</option>
+                    <option value="2do">2do Año</option>
+                    <option value="3ro">3er Año</option>
+                    <option value="4to">4to Año</option>
+                    <option value="5to">5to Año</option>
+                </select>
+                <select id="notasSeccion">
+                    <option value="">Seleccionar Sección</option>
+                    <option value="A">Sección A</option>
+                </select>
+                <select id="notasMateria">
+                    <option value="">Seleccionar Materia</option>
+                    <option value="matematica">Matemáticas</option>
+                </select>
+                <select id="notasLapso">
+                    <option value="">Seleccionar Lapso</option>
+                    <option value="1">1er Lapso</option>
+                    <option value="2">2do Lapso</option>
+                    <option value="3">3er Lapso</option>
+                </select>
+                <button class="btn btn-primary" id="cargarEstudiantesBtn">Cargar Estudiantes</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Nota</th>
+                            <th>Observaciones</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="estudiantesNotas">
+                        <tr>
+                            <td>Ana María Pérez</td>
+                            <td>
+                                <input type="number" value="18" min="0" max="20" step="0.5">
+                            </td>
+                            <td>
+                                <input type="text" placeholder="Observaciones...">
+                            </td>
+                            <td>
+                                <button class="btn-action save">
+                                    <i class="fas fa-save"></i> Guardar
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Mi Horario -->
+        <section id="horario" class="content-section">
+            <div class="section-header">
+                <h2>Mi Horario</h2>
+                <p>Horario de clases semanal</p>
+            </div>
+            
+            <div class="schedule-container">
+                <div class="schedule-actions" style="text-align: right; margin-bottom: 20px;">
+                    <button class="btn btn-primary" id="printScheduleBtn">
+                        <i class="fas fa-print"></i> Imprimir Horario
+                    </button>
+                </div>
+                <div class="schedule">
+                    <div class="schedule-header">
+                        <div class="time-column">Hora</div>
+                        <div class="day">Lunes</div>
+                        <div class="day">Martes</div>
+                        <div class="day">Miércoles</div>
+                        <div class="day">Jueves</div>
+                        <div class="day">Viernes</div>
+                    </div>
+                    <div class="schedule-body">
+                        <div class="schedule-row">
+                            <div class="time">7:00 - 8:00</div>
+                            <div class="class math">Matemáticas 3A</div>
+                            <div class="class free"></div>
+                            <div class="class math">Matemáticas 3A</div>
+                            <div class="class free"></div>
+                            <div class="class math">Matemáticas 3A</div>
+                        </div>
+                        <div class="schedule-row">
+                            <div class="time">8:00 - 9:00</div>
+                            <div class="class physics">Física 3B</div>
+                            <div class="class math">Matemáticas 3B</div>
+                            <div class="class physics">Física 3B</div>
+                            <div class="class math">Matemáticas 3B</div>
+                            <div class="class physics">Física 3B</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Control de Asistencia -->
+        <section id="asistencia" class="content-section">
+            <div class="section-header">
+                <h2>Control de Asistencia</h2>
+                <p>Registrar asistencia de estudiantes</p>
+            </div>
+            
+            <div class="attendance-controls">
+                <div class="date-selector">
+                    <label for="fechaAsistencia">Fecha:</label>
+                    <input type="date" id="fechaAsistencia" value="2024-10-15">
+                </div>
+                <div class="class-selector">
+                    <select id="claseAsistencia">
+                        <option value="">Seleccionar Clase</option>
+                        <option value="matematica3A">Matemáticas 3A - 7:00 AM</option>
+                        <option value="fisica3B">Física 3B - 8:00 AM</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="cargarAsistenciaBtn">Cargar Lista</button>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Asistencia</th>
+                            <th>Observaciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaAsistencia">
+                        <tr>
+                            <td>Ana María Pérez</td>
+                            <td>
+                                <select class="attendance-status">
+                                    <option value="presente">Presente</option>
+                                    <option value="ausente">Ausente</option>
+                                    <option value="justificado">Justificado</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" placeholder="Observaciones...">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="attendance-actions">
+                <button class="btn btn-success" id="guardarAsistenciaBtn">
+                    <i class="fas fa-save"></i> Guardar Asistencia
+                </button>
+            </div>
+        </section>
+         <!-- NUEVA SECCIÓN: Mis Materias -->
+        <section id="mismaterias" class="content-section">
+            <div class="section-header">
+                <h2>Mis Materias y Secciones</h2>
+                <p>Materias asignadas para el período académico actual</p>
+            </div>
+            
+            <div class="subjects-container" id="subjectsContainer">
+                <!-- Las materias se cargarán dinámicamente -->
+            </div>
+            
+            <div class="subjects-summary">
+                <h3>Resumen de Carga Académica</h3>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <i class="fas fa-book"></i>
+                        <div class="summary-info">
+                            <h4 id="totalSubjects">0</h4>
+                            <p>Materias Totales</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <i class="fas fa-users"></i>
+                        <div class="summary-info">
+                            <h4 id="totalSections">0</h4>
+                            <p>Secciones Asignadas</p>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="summary-info">
+                            <h4 id="totalHours">0</h4>
+                            <p>Horas Semanales</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="teacher-footer">
+        <div class="container">
+            <div class="copyright">
+                <p>&copy; 2025 Complejo Educativo Fray Lucas de Zaragoza. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="teacher.js"></script>
+</body>
+</html>

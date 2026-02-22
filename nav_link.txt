@@ -1,0 +1,28 @@
+﻿
+  admin.html:67:                </a>
+  admin.html:68:            </li>
+  admin.html:69:            <li>
+  admin.html:70:                <a href="#materias" class="nav-link active">
+  admin.html:71:                    <i class="fas fa-book"></i>
+> admin.html:72:                    <span>Gestión de Materias</span>
+  admin.html:73:                </a>
+  admin.html:74:            </li>
+  admin.html:75:            <li>
+  admin.html:76:                <a href="#notas" class="nav-link">
+  admin.html:77:                    <i class="fas fa-clipboard-list"></i>
+  admin.html:271:                    </tbody>
+  admin.html:272:                </table>
+  admin.html:273:            </div>
+  admin.html:274:        </section>
+  admin.html:275:        
+> admin.html:276:        <!-- Gestión de Materias -->
+  admin.html:277:        <section id="materias" class="content-section active">
+  admin.html:278:            <div class="section-header">
+> admin.html:279:                <h2>Gestión de Materias</h2>
+  admin.html:280:                <p>Administrar materias por año académico</p>
+  admin.html:281:            </div>
+  admin.html:282:            
+  admin.html:283:            <div class="action-bar">
+  admin.html:284:                <button class="btn btn-primary" id="addSubjectBtn">
+
+
